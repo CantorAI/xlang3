@@ -749,3 +749,4 @@
 /doc/performance/data/gc-unreachable-instance-cycle-untimed-20261009* -text
 /doc/performance/data/original-unpickle-call-counts-20261009* -text
 /doc/performance/posix-process-identities-20261128/** -text
+/doc/performance/posix-private-file-metadata-20261128/** -text
