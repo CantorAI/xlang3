@@ -656,6 +656,56 @@ bool os_getpid(Runtime&, const Value*, uint32_t argc, Value& out, std::string& e
   return true;
 }
 
+#if !defined(_WIN32)
+bool os_getuid(Runtime& runtime, const Value*, uint32_t argc, Value& out, std::string& error, void*) {
+  if (!no_args(argc, "os.getuid", error)) {
+    runtime.raise_class_error("TypeError", error);
+    return false;
+  }
+  value_set_int64(out, static_cast<int64_t>(getuid()));
+  return true;
+}
+
+bool os_geteuid(Runtime& runtime, const Value*, uint32_t argc, Value& out, std::string& error, void*) {
+  if (!no_args(argc, "os.geteuid", error)) {
+    runtime.raise_class_error("TypeError", error);
+    return false;
+  }
+  value_set_int64(out, static_cast<int64_t>(geteuid()));
+  return true;
+}
+
+bool os_getgid(Runtime& runtime, const Value*, uint32_t argc, Value& out, std::string& error, void*) {
+  if (!no_args(argc, "os.getgid", error)) {
+    runtime.raise_class_error("TypeError", error);
+    return false;
+  }
+  value_set_int64(out, static_cast<int64_t>(getgid()));
+  return true;
+}
+
+bool os_getegid(Runtime& runtime, const Value*, uint32_t argc, Value& out, std::string& error, void*) {
+  if (!no_args(argc, "os.getegid", error)) {
+    runtime.raise_class_error("TypeError", error);
+    return false;
+  }
+  value_set_int64(out, static_cast<int64_t>(getegid()));
+  return true;
+}
+
+template <auto Function>
+bool os_process_identity_kw(Runtime& runtime, const Value* args, uint32_t argc,
+                            const NativeKeywordArg*, uint32_t kwargc,
+                            Value& out, std::string& error, void* userdata) {
+  if (kwargc != 0) {
+    error = "POSIX process identity functions take no keyword arguments";
+    runtime.raise_class_error("TypeError", error);
+    return false;
+  }
+  return Function(runtime, args, argc, out, error, userdata);
+}
+#endif
+
 bool os_getppid(Runtime&, const Value*, uint32_t argc, Value& out, std::string& error, void*) {
   if (!no_args(argc, "os.getppid", error)) {
     return false;
@@ -5040,6 +5090,10 @@ void register_os_module(Runtime& runtime) {
       .function("waitpid", os_waitpid)
       .function("waitstatus_to_exitcode", os_waitstatus_to_exitcode)
 #else
+      .function("getuid", os_getuid, nullptr, false, os_process_identity_kw<os_getuid>)
+      .function("geteuid", os_geteuid, nullptr, false, os_process_identity_kw<os_geteuid>)
+      .function("getgid", os_getgid, nullptr, false, os_process_identity_kw<os_getgid>)
+      .function("getegid", os_getegid, nullptr, false, os_process_identity_kw<os_getegid>)
       .function("killpg", os_killpg)
 #endif
       .function("cpu_count", os_cpu_count)

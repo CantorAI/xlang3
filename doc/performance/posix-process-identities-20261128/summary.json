@@ -1,0 +1,62 @@
+{
+  "outcome": "passed",
+  "scope": "Native POSIX real/effective process identity APIs",
+  "parentEngineCommit": "f0acba4899a4effaaf54726cb8c8e77fa5c4d4fe",
+  "sources": {
+    "src/runtime/modules/system/os_module.cpp": "186ab7d326edcf7f82966693f7d72de639a9f6f638a2095e0f74f129c9011e2c",
+    "tests/run_fixtures.py": "78ba23a5187b0f3bd024cb23c8cf16843be0bac1b207f6d728080d088dacfffd",
+    "tests/fixtures/core/posix_process_identities.py": "37e2de57fc1ff591313e9982d278fae6cba439df0b03dc819ed1702deb6261b4",
+    "tests/fixtures/expected/posix_process_identities.out": "d9d14ee3975d56bf349251d130eb522248f182af9075ef392ca7e7d423061009"
+  },
+  "sourceInputsSha256": "dfcf93fa6824ab6c84da890bbe2c114a32838199833218620513cd3964d71bad",
+  "runtimeFiles": {
+    "xlang3": "97ec927d7c40f4f8e01d770a1b16b3babc6b15a140accead48f56be0f2be429c",
+    "libxlang3_runtime.so": "356ed78f77d8d131cc508d9e19ae731b9dc3f8a30add4e02d6bdb3c38019db86"
+  },
+  "rootAndWindowsLogs": {
+    "root-identities.log": "745a78d2e68478a31ff3f2114cd80923c2808d8278c6102ff2241fed08f9895c",
+    "windows-absence.log": "d9d14ee3975d56bf349251d130eb522248f182af9075ef392ca7e7d423061009"
+  },
+  "earlierAttempts": [
+    {
+      "name": "initial",
+      "outcome": "failed",
+      "phase": "native-focused-fixtures",
+      "recordSha256": "b2b07fbeb5c1136e475aeca2459c840ab2d98ab28b1ed9fcc23a2e27284cc233",
+      "runtimeFiles": {
+        "xlang3": "97ec927d7c40f4f8e01d770a1b16b3babc6b15a140accead48f56be0f2be429c",
+        "libxlang3_runtime.so": "5526814fb2364d37e3fe437f42c27cfc40510b0d32cac3ee2bfc21d8e53a7f94"
+      },
+      "performanceGateExitCode": null
+    },
+    {
+      "name": "typed-positional",
+      "outcome": "failed",
+      "phase": "complete-native-differential-corpus",
+      "recordSha256": "18ebe0076b7b3ea4ea59b2ad80b6dd4c1842c495a5334431262518af22406eaf",
+      "runtimeFiles": {
+        "xlang3": "97ec927d7c40f4f8e01d770a1b16b3babc6b15a140accead48f56be0f2be429c",
+        "libxlang3_runtime.so": "727570e017564c71c271aa7ef60ad58afd1d8e0c8030932e23438deca23140a3"
+      },
+      "performanceGateExitCode": null
+    },
+    {
+      "name": "typed-positional-complete",
+      "outcome": "passed",
+      "phase": "finished",
+      "recordSha256": "9efc79647d099bf6b67d66497393935ca8e3b36e34e3f9ead874752e0cb7f3b7",
+      "runtimeFiles": {
+        "xlang3": "97ec927d7c40f4f8e01d770a1b16b3babc6b15a140accead48f56be0f2be429c",
+        "libxlang3_runtime.so": "727570e017564c71c271aa7ef60ad58afd1d8e0c8030932e23438deca23140a3"
+      },
+      "performanceGateExitCode": 0
+    }
+  ],
+  "rootFixtureChangesOnlyItsOwnEffectiveIdsAndRestoresThem": true,
+  "limits": [
+    "457 fixtures give441 golden passes and16 identical accepted-baseline failures; this is relative correctness, not a clean suite.",
+    "The full unchanged performance gate passes the fixed cfc86af2 Release baseline. No default workload, threshold, warmup or pair count is changed.",
+    "Root Linux fixture exercises real/effective UID/GID transitions using real libc in its own process. Windows check uses the existing native Windows runtime and verifies these POSIX-only names remain absent.",
+    "No new Windows/macOS Release build, shared activation, actual embedding model success or production readiness follows from this runtime proof."
+  ]
+}
