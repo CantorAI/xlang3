@@ -135,6 +135,97 @@ int64_t filetime_to_unix_ns(const FILETIME& value) {
   }
   return -static_cast<int64_t>(kUnixEpochTicks - ticks.QuadPart) * 100LL;
 }
+
+// The published FileStatBasicByNameInfo buffer. Keep the declaration local
+// so that the by-name query can also be loaded with older Windows SDKs.
+struct WindowsFileStatByName {
+  LARGE_INTEGER file_id;
+  LARGE_INTEGER creation_time;
+  LARGE_INTEGER last_access_time;
+  LARGE_INTEGER last_write_time;
+  LARGE_INTEGER change_time;
+  LARGE_INTEGER allocation_size;
+  LARGE_INTEGER end_of_file;
+  ULONG attributes;
+  ULONG reparse_tag;
+  ULONG number_of_links;
+  ULONG device_type;
+  ULONG device_characteristics;
+  ULONG reserved;
+  LARGE_INTEGER volume_serial;
+  FILE_ID_128 file_id_128;
+};
+static_assert(sizeof(WindowsFileStatByName) == 104);
+
+bool try_windows_file_info_by_name(
+    const std::filesystem::path& path,
+    const WIN32_FILE_ATTRIBUTE_DATA& file_data,
+    BY_HANDLE_FILE_INFORMATION& handle_info) {
+  constexpr ULONG kRegularFileAttributes = FILE_ATTRIBUTE_READONLY |
+      FILE_ATTRIBUTE_HIDDEN | FILE_ATTRIBUTE_SYSTEM |
+      FILE_ATTRIBUTE_ARCHIVE | FILE_ATTRIBUTE_NORMAL;
+  if (file_data.dwFileAttributes == 0 ||
+      (file_data.dwFileAttributes & ~kRegularFileAttributes) != 0) {
+    return false;
+  }
+
+  const auto& name = path.native();
+  const wchar_t* path_text = name.c_str();
+  constexpr auto is_separator = [](wchar_t ch) { return ch == L'\\' || ch == L'/'; };
+  const size_t length = name.size();
+  if (length < 4 || length >= MAX_PATH || path_text[1] != L':' ||
+      !is_separator(path_text[2]) || is_separator(path_text[length - 1]) ||
+      path_text[length - 1] == L'.' || path_text[length - 1] == L' ') {
+    return false;
+  }
+  const wchar_t drive = path_text[0];
+  if (!((drive >= L'A' && drive <= L'Z') || (drive >= L'a' && drive <= L'z'))) {
+    return false;
+  }
+  for (size_t index = 3; index < length; ++index) {
+    if (path_text[index] == L':' || path_text[index] == L'\0') return false;
+  }
+
+  using QueryFileByName = BOOL (WINAPI*)(PCWSTR, int, PVOID, ULONG);
+  static const auto query = []() -> QueryFileByName {
+    HMODULE api = LoadLibraryExW(
+        L"api-ms-win-core-file-l2-1-4.dll", nullptr, LOAD_LIBRARY_SEARCH_SYSTEM32);
+    if (api == nullptr) return nullptr;
+    auto address = GetProcAddress(api, "GetFileInformationByName");
+    if (address == nullptr) {
+      FreeLibrary(api);
+      return nullptr;
+    }
+    // Keep the module loaded for the lifetime of the cached entry point.
+    return reinterpret_cast<QueryFileByName>(address);
+  }();
+  if (query == nullptr) return false;
+
+  constexpr int kFileStatBasicByNameInfo = 3;
+  constexpr ULONG kDiskDevice = 7;
+  constexpr ULONG kRemoteDevice = 0x10;
+  const uint64_t legacy_size = (static_cast<uint64_t>(file_data.nFileSizeHigh) << 32u) |
+      static_cast<uint64_t>(file_data.nFileSizeLow);
+  WindowsFileStatByName info{};
+  if (!query(path_text, kFileStatBasicByNameInfo, &info, sizeof(info)) ||
+      info.device_type != kDiskDevice || (info.device_characteristics & kRemoteDevice) != 0 ||
+      info.attributes != file_data.dwFileAttributes || info.reparse_tag != 0 ||
+      info.file_id.QuadPart == 0 || info.end_of_file.QuadPart < 0 ||
+      static_cast<uint64_t>(info.end_of_file.QuadPart) != legacy_size) {
+    return false;
+  }
+
+  const auto to_filetime = [](const LARGE_INTEGER& value) {
+    return FILETIME{value.LowPart, static_cast<DWORD>(value.HighPart)};
+  };
+  const uint64_t inode = static_cast<uint64_t>(info.file_id.QuadPart);
+  handle_info.nFileIndexHigh = static_cast<DWORD>(inode >> 32u);
+  handle_info.nFileIndexLow = static_cast<DWORD>(inode);
+  handle_info.ftLastAccessTime = to_filetime(info.last_access_time);
+  handle_info.ftLastWriteTime = to_filetime(info.last_write_time);
+  handle_info.ftCreationTime = to_filetime(info.creation_time);
+  return true;
+}
 #endif
 
 std::filesystem::path filesystem_path(const std::string& path) {
@@ -527,21 +618,23 @@ public:
 #if defined(_WIN32)
     out.inode = 0;
     BY_HANDLE_FILE_INFORMATION handle_info{};
-    bool have_handle_info = false;
-    HANDLE stat_handle = CreateFileW(
-        native_path.c_str(), 0,
-        FILE_SHARE_READ | FILE_SHARE_WRITE | FILE_SHARE_DELETE,
-        nullptr, OPEN_EXISTING, FILE_FLAG_BACKUP_SEMANTICS, nullptr);
-    if (stat_handle != INVALID_HANDLE_VALUE) {
-      if (GetFileInformationByHandle(stat_handle, &handle_info)) {
-        have_handle_info = true;
-        out.inode = (static_cast<uint64_t>(handle_info.nFileIndexHigh) << 32u) |
-            static_cast<uint64_t>(handle_info.nFileIndexLow);
-        if (out.inode == 0) {
-          out.inode = 1;
-        }
+    bool have_handle_info = try_windows_file_info_by_name(native_path, file_data, handle_info);
+    if (!have_handle_info) {
+      HANDLE stat_handle = CreateFileW(
+          native_path.c_str(), 0,
+          FILE_SHARE_READ | FILE_SHARE_WRITE | FILE_SHARE_DELETE,
+          nullptr, OPEN_EXISTING, FILE_FLAG_BACKUP_SEMANTICS, nullptr);
+      if (stat_handle != INVALID_HANDLE_VALUE) {
+        have_handle_info = GetFileInformationByHandle(stat_handle, &handle_info) != 0;
+        CloseHandle(stat_handle);
       }
-      CloseHandle(stat_handle);
+    }
+    if (have_handle_info) {
+      out.inode = (static_cast<uint64_t>(handle_info.nFileIndexHigh) << 32u) |
+          static_cast<uint64_t>(handle_info.nFileIndexLow);
+      if (out.inode == 0) {
+        out.inode = 1;
+      }
     }
     if ((out.file_attributes & FILE_ATTRIBUTE_REPARSE_POINT) != 0) {
       HANDLE reparse_handle = CreateFileW(

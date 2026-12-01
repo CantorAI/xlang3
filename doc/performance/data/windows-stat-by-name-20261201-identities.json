@@ -1,0 +1,458 @@
+{
+  "published_source_revision": "584a59b49446efbada3e05242a22aba6079fdbfe",
+  "candidate_source_lf_sha256": {
+    "src/runtime/vfs.cpp": "33160f8ca7b498c87a5c58ae53c94e4aad793f8f69df117352e9b7a7f9d22e75"
+  },
+  "candidate_patch_sha256": {
+    "windows-stat-by-name-r2-584a59b4.patch": "e76f13ce6d1e547e8bcecabba31d88c4cedd4573b952dbb7c5e2c7180ab3754e"
+  },
+  "official_source_sha256": {
+    "pyperformance/data-files/benchmarks/bm_pathlib/pyproject.toml": "21c788d6bd2ae757639dc2554d52779fd8ab2441cb4af3b677f9dce363657fa1",
+    "pyperformance/data-files/benchmarks/bm_pathlib/run_benchmark.py": "113a1cbbec13165dfdb84db649d8114279460110733957a3749ffb9c9527612d"
+  },
+  "stat_control_program_sha256": "f1f8aed6bbbd91804729841b5c1e792cee084426eee0f2486c0561f1ccc10422",
+  "runtime_binary_sha256": {
+    "CPython-3.14.7/python.exe": "4942b86a6597e5aee0128daa00050ed79bc21f6e709a78eb19cbfeb0c2f39ac9",
+    "CPython-3.14.7/python314.dll": "0f9857ffdfe010fe6b99328d58c2e3c7472ce75f336bf9c2ad9bd5bca3bce700",
+    "artifacts/published-584a59b4/xlang3.exe": "773c4913d24c7f8db61457cfae322d23c5914f901d8d85facb2332b8b0d3a3df",
+    "artifacts/stat-r2/xlang3.exe": "c66fde3f66ab9bacfc8bd5682dd52a2cf8bc5720705f0bd353d9bad7f0091a74",
+    "artifacts/published-584a59b4/xlang3_runtime.dll": "37d516d5c2c3664ce1251fdc4fa194ae94de2968025b5b812b9d186e9f2c8b6d",
+    "artifacts/stat-r2/xlang3_runtime.dll": "8024c02ec7686cac77e55dc2e163d9f118cd0aad9d07408c6e9819ed36389628",
+    "artifacts/original-baseline/xlang3.exe": "694e39ee5256751d56acd111afd1bf22decccb43a4108421a3e83cc7da3eb714",
+    "artifacts/original-baseline/xlang3_runtime.dll": "ab08274d6407bc647b9cd7163f1ca624bb7b2ea5d7529a34b3ab78e38a50ae52"
+  },
+  "candidate_export_name_and_ordinal_list_sha256": "dc1f738041f698305958179c087adcc49650b3f99c670f963f75d76ecf0f4bdb",
+  "cpython_version": "3.14.7",
+  "pyperformance_version": "1.14.0",
+  "pyperf_version": "2.10.0",
+  "official_order": [
+    "pathlib-published",
+    "pathlib-candidate",
+    "pathlib-cpython",
+    "pathlib-repeat-candidate",
+    "pathlib-repeat-published"
+  ],
+  "pathlib_samples": {
+    "pathlib-published": {
+      "mean_seconds": 0.5371228150150273,
+      "measured_worker_runs": 10,
+      "timed_values": 20,
+      "calibrated_loops": 1,
+      "calibration_values": 3,
+      "measurement_warmup_values": 10
+    },
+    "pathlib-candidate": {
+      "mean_seconds": 0.40057072999188675,
+      "measured_worker_runs": 10,
+      "timed_values": 20,
+      "calibrated_loops": 1,
+      "calibration_values": 3,
+      "measurement_warmup_values": 10
+    },
+    "pathlib-cpython": {
+      "mean_seconds": 0.034230233749258335,
+      "measured_worker_runs": 10,
+      "timed_values": 20,
+      "calibrated_loops": 4,
+      "calibration_values": 5,
+      "measurement_warmup_values": 10
+    },
+    "pathlib-repeat-candidate": {
+      "mean_seconds": 0.4199034349934664,
+      "measured_worker_runs": 10,
+      "timed_values": 20,
+      "calibrated_loops": 1,
+      "calibration_values": 3,
+      "measurement_warmup_values": 10
+    },
+    "pathlib-repeat-published": {
+      "mean_seconds": 0.5786543949856423,
+      "measured_worker_runs": 10,
+      "timed_values": 20,
+      "calibrated_loops": 1,
+      "calibration_values": 3,
+      "measurement_warmup_values": 10
+    }
+  },
+  "ratios": {
+    "first_published_over_candidate": 1.340893816744689,
+    "repeat_published_over_candidate": 1.378065399714213,
+    "first_candidate_over_cpython": 11.702249330989915,
+    "repeat_candidate_over_cpython": 12.267033817803375
+  },
+  "gate_validation": {
+    "gate-published": {
+      "local_slots": [
+        {
+          "status": "pass",
+          "ratio": 1.0126750694752935,
+          "ratio_interval_95": [
+            1.0022920311870627,
+            1.0190282138953453
+          ],
+          "paired_samples": 21
+        }
+      ],
+      "scalar_arithmetic": [
+        {
+          "status": "pass",
+          "ratio": 0.9870865355024931,
+          "ratio_interval_95": [
+            0.980675545475671,
+            0.9935839279968846
+          ],
+          "paired_samples": 21
+        }
+      ],
+      "range_for": [
+        {
+          "status": "pass",
+          "ratio": 1.022083680510895,
+          "ratio_interval_95": [
+            1.0044111375648936,
+            1.0380996910868214
+          ],
+          "paired_samples": 21
+        }
+      ],
+      "function_calls": [
+        {
+          "status": "pass",
+          "ratio": 0.9900764108961941,
+          "ratio_interval_95": [
+            0.9763714218126134,
+            1.0014820671552538
+          ],
+          "paired_samples": 21
+        }
+      ],
+      "class_construct": [
+        {
+          "status": "pass",
+          "ratio": 1.0046639278752412,
+          "ratio_interval_95": [
+            0.9856876421217288,
+            1.007962360713193
+          ],
+          "paired_samples": 21
+        }
+      ],
+      "list_append": [
+        {
+          "status": "pass",
+          "ratio": 0.9862963799820629,
+          "ratio_interval_95": [
+            0.9748527221243061,
+            1.024257648371627
+          ],
+          "paired_samples": 21
+        }
+      ],
+      "property_access": [
+        {
+          "status": "pass",
+          "ratio": 0.9922446369739821,
+          "ratio_interval_95": [
+            0.9857594259570196,
+            1.0018820479453756
+          ],
+          "paired_samples": 21
+        }
+      ],
+      "deepcopy_memo": [
+        {
+          "status": "pass",
+          "ratio": 0.9817613735605163,
+          "ratio_interval_95": [
+            0.971141463347978,
+            0.9914332413655937
+          ],
+          "paired_samples": 21
+        }
+      ],
+      "json_dumps": [
+        {
+          "status": "pass",
+          "ratio": 0.9944693009824441,
+          "ratio_interval_95": [
+            0.991167739080322,
+            0.9991324204593391
+          ],
+          "paired_samples": 21
+        }
+      ],
+      "gc_traversal": [
+        {
+          "status": "pass",
+          "ratio": 1.0052271879111327,
+          "ratio_interval_95": [
+            0.9582141026200239,
+            1.0254900144319308
+          ],
+          "paired_samples": 21
+        }
+      ],
+      "subparsers": [
+        {
+          "status": "pass",
+          "ratio": 0.9905481045731958,
+          "ratio_interval_95": [
+            0.9825108337051834,
+            0.9961338472540715
+          ],
+          "paired_samples": 21
+        }
+      ]
+    },
+    "gate-controls-41": {
+      "local_slots": [
+        {
+          "status": "pass",
+          "ratio": 1.0073758809043158,
+          "ratio_interval_95": [
+            0.9967856118255505,
+            1.0193201171501145
+          ],
+          "paired_samples": 41
+        }
+      ],
+      "range_for": [
+        {
+          "status": "pass",
+          "ratio": 1.0141815431737085,
+          "ratio_interval_95": [
+            0.9951630539969721,
+            1.0229134706955074
+          ],
+          "paired_samples": 41
+        }
+      ]
+    },
+    "gate-original": {
+      "local_slots": [
+        {
+          "status": "pass",
+          "ratio": 0.9854383192506864,
+          "ratio_interval_95": [
+            0.9538566660255859,
+            1.0082760196952547
+          ],
+          "paired_samples": 21
+        }
+      ],
+      "scalar_arithmetic": [
+        {
+          "status": "pass",
+          "ratio": 0.9898585343398955,
+          "ratio_interval_95": [
+            0.9805279722712664,
+            1.0150233447258774
+          ],
+          "paired_samples": 21
+        }
+      ],
+      "range_for": [
+        {
+          "status": "pass",
+          "ratio": 1.0124184375300378,
+          "ratio_interval_95": [
+            0.9942393718634753,
+            1.03534497876547
+          ],
+          "paired_samples": 21
+        }
+      ],
+      "function_calls": [
+        {
+          "status": "pass",
+          "ratio": 0.9842263804256465,
+          "ratio_interval_95": [
+            0.9579819981576867,
+            1.0088865431400884
+          ],
+          "paired_samples": 21
+        }
+      ],
+      "class_construct": [
+        {
+          "status": "pass",
+          "ratio": 1.0085477897337771,
+          "ratio_interval_95": [
+            0.9317691752426345,
+            1.0891985120614494
+          ],
+          "paired_samples": 21
+        }
+      ],
+      "list_append": [
+        {
+          "status": "pass",
+          "ratio": 0.9980909175656053,
+          "ratio_interval_95": [
+            0.9600877649623759,
+            1.0225946658621656
+          ],
+          "paired_samples": 21
+        }
+      ],
+      "property_access": [
+        {
+          "status": "pass",
+          "ratio": 1.0066623396472292,
+          "ratio_interval_95": [
+            0.863045592354687,
+            1.0697632308880303
+          ],
+          "paired_samples": 21
+        }
+      ],
+      "deepcopy_memo": [
+        {
+          "status": "pass",
+          "ratio": 0.9585968403456104,
+          "ratio_interval_95": [
+            0.9549326912190139,
+            0.9739102515210871
+          ],
+          "paired_samples": 21
+        }
+      ],
+      "json_dumps": [
+        {
+          "status": "pass",
+          "ratio": 0.9643172248768255,
+          "ratio_interval_95": [
+            0.8975474595846262,
+            0.9716682857920378
+          ],
+          "paired_samples": 21
+        }
+      ],
+      "gc_traversal": [
+        {
+          "status": "pass",
+          "ratio": 0.980266814236583,
+          "ratio_interval_95": [
+            0.9593859257477638,
+            1.0288792129917714
+          ],
+          "paired_samples": 21
+        }
+      ],
+      "subparsers": [
+        {
+          "status": "pass",
+          "ratio": 1.0225500778360912,
+          "ratio_interval_95": [
+            0.9619963485974423,
+            1.0343276367468615
+          ],
+          "paired_samples": 21
+        }
+      ]
+    }
+  },
+  "stat_control_validation": {
+    "stat-controls": {
+      "regular": {
+        "status": "pass",
+        "ratio": 0.9775385741041702,
+        "ratio_interval_95": [
+          0.965412676488337,
+          0.9858202171900484
+        ],
+        "paired_samples": 21
+      },
+      "directory": {
+        "status": "inconclusive",
+        "ratio": 1.0055093043534227,
+        "ratio_interval_95": [
+          0.9905117848889556,
+          1.0228293606183925
+        ],
+        "paired_samples": 21
+      },
+      "symlink": {
+        "status": "inconclusive",
+        "ratio": 1.0004338264216301,
+        "ratio_interval_95": [
+          0.9935131257215405,
+          1.0128686560525058
+        ],
+        "paired_samples": 21
+      },
+      "missing": {
+        "status": "regression",
+        "ratio": 1.0119980697651199,
+        "ratio_interval_95": [
+          1.001399353210369,
+          1.0211687679209873
+        ],
+        "paired_samples": 21
+      }
+    },
+    "stat-missing-41": {
+      "missing": {
+        "status": "inconclusive",
+        "ratio": 0.9906843253858243,
+        "ratio_interval_95": [
+          0.9710059125118476,
+          1.0110529988013732
+        ],
+        "paired_samples": 41
+      }
+    }
+  },
+  "evidence_files": {
+    "windows-stat-by-name-20261201-pathlib-published.json": {
+      "raw_artifact": "official-01-published.json",
+      "raw_sha256": "2d96bfece7cbb4fc3cacb2558df4f62e37870925bb0a6d7ce229d84560e8d5bb",
+      "published_sha256": "2d96bfece7cbb4fc3cacb2558df4f62e37870925bb0a6d7ce229d84560e8d5bb"
+    },
+    "windows-stat-by-name-20261201-pathlib-candidate.json": {
+      "raw_artifact": "official-02-candidate.json",
+      "raw_sha256": "33a5dee9d7fa2d45e53eebbde98a046137c142409dd7db561673e638ec9bbe53",
+      "published_sha256": "33a5dee9d7fa2d45e53eebbde98a046137c142409dd7db561673e638ec9bbe53"
+    },
+    "windows-stat-by-name-20261201-pathlib-cpython.json": {
+      "raw_artifact": "official-03-cpython.json",
+      "raw_sha256": "94d1419da582f3e5071b6146d9842137af0edb8fa613be1d82a99d72587f42a2",
+      "published_sha256": "94d1419da582f3e5071b6146d9842137af0edb8fa613be1d82a99d72587f42a2"
+    },
+    "windows-stat-by-name-20261201-pathlib-repeat-candidate.json": {
+      "raw_artifact": "official-04-candidate.json",
+      "raw_sha256": "99a20a4b1ed9c955c9d1e1895491313bbc4280287e304b68a64e5897034edc5d",
+      "published_sha256": "99a20a4b1ed9c955c9d1e1895491313bbc4280287e304b68a64e5897034edc5d"
+    },
+    "windows-stat-by-name-20261201-pathlib-repeat-published.json": {
+      "raw_artifact": "official-05-published.json",
+      "raw_sha256": "5cfa6081d136f636331aae20c0a09c74e4f207b9993d42cd0a374eae90096079",
+      "published_sha256": "5cfa6081d136f636331aae20c0a09c74e4f207b9993d42cd0a374eae90096079"
+    },
+    "windows-stat-by-name-20261201-gate-published.json": {
+      "raw_artifact": "gate-vs-current.json",
+      "raw_sha256": "034867a963fdae90b7a32a84d8a29252f48cd736e8386f0219a253ceb7d11f4a",
+      "published_sha256": "0640fba8dffa39d7ecdc51289b302cd260373b38a053a320d4ec1a631345bdea"
+    },
+    "windows-stat-by-name-20261201-gate-controls-41.json": {
+      "raw_artifact": "gate-control-41.json",
+      "raw_sha256": "d5bcd4276415cbe58764f968177d2eafcf2949fe30cca63840ab51f513084252",
+      "published_sha256": "ce518bf1dc42bcb2b880b970ad64be386b98adf207bb11e3f677153608ce46bd"
+    },
+    "windows-stat-by-name-20261201-gate-original.json": {
+      "raw_artifact": "gate-vs-original.json",
+      "raw_sha256": "43a4172d743302583fb7071437195aee4c38fe22b915d4bb96164d037e52e078",
+      "published_sha256": "2b9819bf336d76cf5433942eb82644c215fd9198fdaa0eedae5f3c60c76973ef"
+    },
+    "windows-stat-by-name-20261201-stat-controls.json": {
+      "raw_artifact": "stat-controls/receipt.json",
+      "raw_sha256": "505679dfa3f2db1f4750f17f0e046d4f7074a356339511f4ef58605c92836e35",
+      "published_sha256": "d043937f71e2018528d7d5a158f1fa8b96b4b340b91ed9a7a98400cfa8619135"
+    },
+    "windows-stat-by-name-20261201-stat-missing-41.json": {
+      "raw_artifact": "stat-missing-control-41/receipt.json",
+      "raw_sha256": "099e95c74dcd518861dea9a9d5128e6a85dc08f4216309fecc0ee7115bc587d8",
+      "published_sha256": "61043d29849b2b8aeec57a10bfdd2adf08d513e0efb40eb9dc4d263dd82b0601"
+    }
+  }
+}

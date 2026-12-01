@@ -1,0 +1,94 @@
+{
+  "protocol": "isolated workers using the unchanged official FastAPI workload",
+  "captures": {
+    "candidate": {
+      "controller_pyperf": "2.10.0",
+      "worker_timeout_seconds": 45.0,
+      "sha256": {
+        "official_workload": "4a1a55e3ecde3400ad07344c71cf033e1936d6d5b48574cca00313cfa882acf1",
+        "launcher": "b4af3cacb0c3995078c12885b6d596172e5996c1e78d8953f0245d8702e0c264",
+        "shared_requirements": "2b5a793b09e4bb7983b8e5f96bd29e65e7286bd280d7401313e077e21e99d005",
+        "stack_requirements": "99acdfae6d661f83d4af87860304ea487d97dde11ba190fbc787f0ea3568beb0",
+        "cpython_executable": "4942b86a6597e5aee0128daa00050ed79bc21f6e709a78eb19cbfeb0c2f39ac9",
+        "cpython_dll": "0f9857ffdfe010fe6b99328d58c2e3c7472ce75f336bf9c2ad9bd5bca3bce700",
+        "cpython_core_extension": "9d4534cf8f8bd35b7f5c2e5477c6e1082661b53a7e1930666246ab1375874ff4",
+        "xlang3_executable": "c66fde3f66ab9bacfc8bd5682dd52a2cf8bc5720705f0bd353d9bad7f0091a74",
+        "xlang3_dll": "8024c02ec7686cac77e55dc2e163d9f118cd0aad9d07408c6e9819ed36389628",
+        "xlang3_core_extension": "565e4a5669cab12a5982eed4688ccf4d239be6f5886f947947ef1ac98bccf874"
+      },
+      "workers": [
+        {
+          "runtime": "cpython",
+          "pair": 1,
+          "position": 1,
+          "status": "passed",
+          "seconds": 0.42838559998199344
+        },
+        {
+          "runtime": "xlang3",
+          "pair": 1,
+          "position": 2,
+          "status": "timeout"
+        },
+        {
+          "runtime": "xlang3",
+          "pair": 2,
+          "position": 1,
+          "status": "passed",
+          "seconds": 5.970891100005247
+        },
+        {
+          "runtime": "cpython",
+          "pair": 2,
+          "position": 2,
+          "status": "passed",
+          "seconds": 0.5483585000038147
+        }
+      ]
+    },
+    "published": {
+      "controller_pyperf": "2.10.0",
+      "worker_timeout_seconds": 45.0,
+      "sha256": {
+        "official_workload": "4a1a55e3ecde3400ad07344c71cf033e1936d6d5b48574cca00313cfa882acf1",
+        "launcher": "b4af3cacb0c3995078c12885b6d596172e5996c1e78d8953f0245d8702e0c264",
+        "shared_requirements": "2b5a793b09e4bb7983b8e5f96bd29e65e7286bd280d7401313e077e21e99d005",
+        "stack_requirements": "99acdfae6d661f83d4af87860304ea487d97dde11ba190fbc787f0ea3568beb0",
+        "cpython_executable": "4942b86a6597e5aee0128daa00050ed79bc21f6e709a78eb19cbfeb0c2f39ac9",
+        "cpython_dll": "0f9857ffdfe010fe6b99328d58c2e3c7472ce75f336bf9c2ad9bd5bca3bce700",
+        "cpython_core_extension": "9d4534cf8f8bd35b7f5c2e5477c6e1082661b53a7e1930666246ab1375874ff4",
+        "xlang3_executable": "773c4913d24c7f8db61457cfae322d23c5914f901d8d85facb2332b8b0d3a3df",
+        "xlang3_dll": "37d516d5c2c3664ce1251fdc4fa194ae94de2968025b5b812b9d186e9f2c8b6d",
+        "xlang3_core_extension": "565e4a5669cab12a5982eed4688ccf4d239be6f5886f947947ef1ac98bccf874"
+      },
+      "workers": [
+        {
+          "runtime": "cpython",
+          "pair": 1,
+          "position": 1,
+          "status": "passed",
+          "seconds": 0.5909305000677705
+        },
+        {
+          "runtime": "xlang3",
+          "pair": 1,
+          "position": 2,
+          "status": "timeout"
+        },
+        {
+          "runtime": "xlang3",
+          "pair": 2,
+          "position": 1,
+          "status": "timeout"
+        },
+        {
+          "runtime": "cpython",
+          "pair": 2,
+          "position": 2,
+          "status": "passed",
+          "seconds": 0.5317275999113917
+        }
+      ]
+    }
+  }
+}
