@@ -264,10 +264,17 @@ public:
   // work: release their ownership and mark those cells invalid. Scalar cells
   // can be overwritten by the next activation without redundant stores.
   void clear_object_values() {
-    for (size_t i = 0; i < size_; ++i) {
-      if (data_[i].tag == ValueTag::Object) {
-        value_set_invalid(data_[i]);
-      }
+    size_t index = 0;
+    while (index < size_) {
+      Cell* const base = data_;
+      Cell* cell = base + index;
+      const Cell* end = base + size_;
+      while (cell != end && cell->tag != ValueTag::Object) ++cell;
+      if (cell == end) return;
+      // Re-read the buffer after releasing an object because a finalizer
+      // can reenter the runtime.
+      index = static_cast<size_t>(cell - base) + 1;
+      value_set_invalid(*cell);
     }
   }
 

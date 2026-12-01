@@ -564,20 +564,9 @@ struct XlangVMFrame {
     inline_coroutine_parent = nullptr;
     inline_coroutine_entry = false;
     // Inline caches must not extend the lifetime of Python objects after the
-    // frame returns. CPython's adaptive caches are non-owning; XLang3 cache
-    // entries currently contain owning Values, so discard owning payloads while
-    // retaining the allocated cache vector for the next activation. Function
-    // metadata lists only IR sites that can own cache state, avoiding a scan of
-    // every instruction on each Python return in call-heavy workloads.
-    const auto* cache_sites = execution_metadata == nullptr || monitoring_cache_touched
-        ? nullptr : &execution_metadata->cache_cleanup_instructions;
-    if (cache_sites != nullptr) {
-      for (uint32_t index : *cache_sites) {
-        if (index < instr_cache.size()) clear_cache_if_owned(instr_cache[index]);
-      }
-    } else {
-      for (auto& cache : instr_cache) clear_cache_if_owned(cache);
-    }
+    // frame returns. Storage packs the cache sites in instruction order, so
+    // clear owners in that order and keep the vector for the next activation.
+    for (auto& cache : instr_cache) clear_cache_if_owned(cache);
     if (monitoring_cache_touched) instr_cache.clear_monitoring();
     monitoring_cache_touched = false;
     value_set_invalid(trace_function);
