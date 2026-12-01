@@ -1,9 +1,25 @@
 # Windows host file stat performance
 
-The host filesystem reads path attributes with `GetFileAttributesExW` and uses
-the by-name metadata API for ordinary local files. It accepts the inode and
-timestamps once the two queries agree on attributes and size. The handle
-path supplies metadata whenever the API is unavailable or the file falls
+The fast path in `b68f548e` was withdrawn after the next full pyperformance
+checkpoint. Independent paired runs of the official `asyncio_websockets` case
+measured 2.59% and 3.42% higher elapsed time than `584a59b4`. The 41-block
+repeat had a 95% interval of 2.93–3.83%. Two shared-code placement variants
+were evaluated. The separated helper had an inconclusive repeat, and moving
+the neighboring functions closer to their previous addresses still measured
+3.03% higher elapsed time. The rollback restores the `584a59b4` filesystem
+implementation. [Paired websocket results](data/windows-stat-by-name-20261201-websocket-rechecks.json)
+
+The restored Release matched the `584a59b4` executable code sections. All 64
+Release CTests and 12 file replacement checks passed. A new 21-block comparison
+against `b68f548e` measured the restored build at 0.972× elapsed time, with a
+95% interval of 0.930–1.002×. [Recovery results](data/windows-stat-by-name-20261201-websocket-rechecks.json)
+
+## Withdrawn implementation
+
+The withdrawn implementation read path attributes with `GetFileAttributesExW`
+and used the by-name metadata API for ordinary local files. It accepted the
+inode and timestamps once the two queries agreed on attributes and size. The
+handle path supplied metadata whenever the API was unavailable or the file fell
 outside those checks. [Windows API reference](https://learn.microsoft.com/en-us/windows/win32/api/winbase/nf-winbase-getfileinformationbyname)
 
 ## Performance
