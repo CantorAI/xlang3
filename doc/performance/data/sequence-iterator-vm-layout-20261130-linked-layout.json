@@ -1,0 +1,29 @@
+{
+  "baseline": {
+    "file": "scratch\\performance\\vm-section-release\\xlang3_runtime.dll",
+    "dispatch_rva": "0x8e8d30",
+    "dispatch_offset_within_section": "0x13d30",
+    "dispatch_alignment_mod_64": 48,
+    "section_name": ".x3vm",
+    "section_rva": "0x8d5000",
+    "section_flags": "0x60000020",
+    "section_executable_readonly": true,
+    "dispatch_unwind_end": "0x900ac4",
+    "dispatch_unwind_info": "0xe66990",
+    "export_count": 20879
+  },
+  "candidate": {
+    "file": "build\\Release\\xlang3_runtime.dll",
+    "dispatch_rva": "0x8e8d30",
+    "dispatch_offset_within_section": "0x13d30",
+    "dispatch_alignment_mod_64": 48,
+    "section_name": ".x3vm",
+    "section_rva": "0x8d5000",
+    "section_flags": "0x60000020",
+    "section_executable_readonly": true,
+    "dispatch_unwind_end": "0x900ac4",
+    "dispatch_unwind_info": "0xe66998",
+    "export_count": 20879
+  },
+  "exports_and_ordinals_match": true
+}

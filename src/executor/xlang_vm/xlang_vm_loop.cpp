@@ -175,6 +175,11 @@ bool generator_vm_frame_snapshot(const GeneratorObject& generator, Value& out) {
 #if defined(__ELF__) && defined(__GNUC__)
 __attribute__((aligned(64)))
 #endif
+#if defined(_MSC_VER) && defined(_M_X64)
+// PE sections begin on a page boundary. Keep unrelated .text changes from
+// moving the hot dispatch loop within a cache line.
+#pragma code_seg(push, ".x3vm")
+#endif
 RuntimeResult Interpreter::run_function(
     const ir::Module& module,
     uint32_t function_id,
@@ -2608,5 +2613,8 @@ switch_frame:
   frame_pool_guard.retain = frame_count == 0;
   return result;
 }
+#if defined(_MSC_VER) && defined(_M_X64)
+#pragma code_seg(pop)
+#endif
 
 } // namespace xlang3

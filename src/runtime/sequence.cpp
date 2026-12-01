@@ -875,21 +875,47 @@ bool sequence_iter_next(Value& iterator, bool& done, Value& out, std::string& er
       value_set_none(out);
       return true;
     }
-    Value index = Value::int64(static_cast<int64_t>(seq->index));
-    if (!sequence_get_item(seq->source, index, out, error)) {
-      if (error == "index out of range" ||
-          (value_as_memoryview(seq->source) != nullptr &&
-           error == "index out of bounds on dimension 1")) {
-        error.clear();
-        done = true;
-        value_set_none(out);
-        value_set_invalid(seq->source);
-        return true;
+    const Value* items;
+    size_t item_count;
+    if (auto* list = value_as_list(seq->source)) {
+      items = list->items.data();
+      item_count = list->items.size();
+    } else if (auto* tuple = value_as_tuple(seq->source)) {
+      items = tuple->items.begin();
+      item_count = tuple->items.size();
+    } else {
+      Value index = Value::int64(static_cast<int64_t>(seq->index));
+      if (!sequence_get_item(seq->source, index, out, error)) {
+        if (error == "index out of range" ||
+            (value_as_memoryview(seq->source) != nullptr &&
+             error == "index out of bounds on dimension 1")) {
+          error.clear();
+          done = true;
+          value_set_none(out);
+          value_set_invalid(seq->source);
+          return true;
+        }
+        return false;
       }
-      return false;
+      ++seq->index;
+      done = false;
+      return true;
     }
+    // Exact lists and tuples only need a live bounds check because the
+    // iterator index is already nonnegative.
+    if (seq->index >= item_count) {
+      error.clear();
+      // Replacing out can destroy the iterator. Mark it exhausted first and
+      // keep its source alive through the destination's cleanup.
+      Value source = std::move(seq->source);
+      done = true;
+      value_set_none(out);
+      return true;
+    }
+    Value item = items[static_cast<size_t>(seq->index)];
     ++seq->index;
     done = false;
+    value_move_assign_fast(out, item);
     return true;
   }
   if (value_as_dict_iterator(iterator) != nullptr) {

@@ -21,6 +21,22 @@ try:
 except StopIteration as err:
     print(type(err).__name__)
 
+items = [1, 2]
+it = iter(items)
+assert next(it) == 1
+items.clear()
+items.extend([7, 8, 9])
+assert next(it) == 8
+del items[2]
+assert next(it, "done") == "done"
+items.append(10)
+assert next(it, "done") == "done"
+
+item = object()
+it = iter((item,))
+assert next(it) is item
+assert next(it, "done") == "done"
+
 z = zip([1], ["a"])
 print(iter(z) is z)
 print(next(z))
