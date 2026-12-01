@@ -64,6 +64,16 @@ limitations under the License.
 #include <string_view>
 #include <thread>
 
+#if defined(_WIN32) && XLANG3_VM_GLOBAL_LOCK
+#ifndef NOMINMAX
+#define NOMINMAX
+#endif
+#ifndef WIN32_LEAN_AND_MEAN
+#define WIN32_LEAN_AND_MEAN
+#endif
+#include <windows.h>
+#endif
+
 #include "xlang_vm_inline_support.h"
 
 namespace xlang3 {
@@ -168,6 +178,26 @@ bool generator_vm_frame_snapshot(const GeneratorObject& generator, Value& out) {
   }
   return false;
 }
+
+#if defined(_WIN32) && XLANG3_VM_GLOBAL_LOCK
+#if defined(_MSC_VER)
+__declspec(noinline)
+#endif
+static void yield_to_execution_waiter() {
+  // An awakened mutex waiter may need several scheduling opportunities before
+  // it becomes runnable. Bound retries even if a canceled waiter never leaves
+  // the contention count.
+  LARGE_INTEGER frequency{}, start{}, now{};
+  QueryPerformanceFrequency(&frequency);
+  QueryPerformanceCounter(&start);
+  const auto budget = frequency.QuadPart / 10'000; // 100 microseconds.
+  do {
+    std::this_thread::yield();
+    if (!xlang_runtime_execution_contended()) return;
+    QueryPerformanceCounter(&now);
+  } while (now.QuadPart - start.QuadPart < budget);
+}
+#endif
 
 // An ELF text-section anchor alone cannot preserve this entry's alignment
 // when an earlier translation unit changes size. Keep the dispatch loop on a
@@ -2587,7 +2617,11 @@ RuntimeResult Interpreter::run_function(
       ++execution_lock_ticks;
       if ((execution_lock_ticks & 0xfffu) == 0 && xlang_runtime_execution_should_yield()) {
         execution_lock.unlock();
+#if defined(_WIN32) && XLANG3_VM_GLOBAL_LOCK
+        yield_to_execution_waiter();
+#else
         std::this_thread::yield();
+#endif
         execution_lock.lock();
         refresh_monitoring_configuration(frame);
       }
