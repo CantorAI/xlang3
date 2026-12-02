@@ -532,6 +532,17 @@ print(
 assert re.findall(r"^a", "x\na\na", re.M) == ["a", "a"]
 assert re.findall(r"(?i:a)b", "Ab aB AB") == ["Ab"]
 assert re.findall(r"(?i:a(?-i:b))", "ab AB Ab") == ["ab", "Ab"]
+
+# Fixed-width byte alternatives must keep their branches separate and resume
+# after each match, including at the full width of the native bit mask.
+assert re.findall(b"ab|cd", b"adcb") == []
+assert re.compile(b"aba|bab").findall(string=b"\0abababaa\xff") == [b"aba", b"bab"]
+assert re.compile(b"ab|ba").findall(string=b"abbaab", endpos=3) == [b"ab"]
+fixed_width_left = b"a" * 32
+fixed_width_right = b"b" * 32
+assert re.findall(fixed_width_left + b"|" + fixed_width_right, fixed_width_left + fixed_width_right) == [
+    fixed_width_left, fixed_width_right,
+]
 assert re.match(r"\w", "à") is not None
 assert re.match(r"\w", "à", re.ASCII) is None
 assert re.match("À", "à", re.IGNORECASE) is not None

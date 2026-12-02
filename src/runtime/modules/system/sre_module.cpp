@@ -4243,7 +4243,108 @@ bool pattern_finditer_kw(
   return pattern_finditer(runtime, values, final_argc, out, error, nullptr);
 }
 
-bool pattern_findall(Runtime&, const Value* args, uint32_t argc, Value& out, std::string& error, void*) {
+XLANG3_NOINLINE bool pattern_findall(
+    Runtime&, const Value* args, uint32_t argc, Value& out, std::string& error, void*);
+
+#if defined(_MSC_VER) && defined(_M_X64)
+// Place the outlined matcher at the end of .text to limit displacement
+// of existing runtime code.
+#pragma code_seg(push, ".text$zz")
+#endif
+struct FixedByteFindallPlan {
+  std::array<uint64_t, 256> accepts{};
+  uint64_t start_mask = 0;
+  uint64_t end_mask = 0;
+  size_t width = 0;
+};
+
+bool is_plain_regex_byte(unsigned char byte) {
+  return byte >= 0x20 && byte <= 0x7e &&
+      std::string_view(R"(\.^$|()[]{}*+?)").find(static_cast<char>(byte)) == std::string_view::npos;
+}
+
+bool build_fixed_byte_findall_plan(std::string_view pattern, FixedByteFindallPlan& plan) {
+  size_t used_bits = 0;
+  size_t branch_start = 0;
+  const auto finish_alternative = [&] {
+    const size_t width = used_bits - branch_start;
+    if (width == 0 || (plan.width != 0 && width != plan.width)) return false;
+    plan.width = width;
+    plan.start_mask |= uint64_t{1} << branch_start;
+    plan.end_mask |= uint64_t{1} << (used_bits - 1);
+    branch_start = used_bits;
+    return true;
+  };
+  for (size_t index = 0; index < pattern.size(); ++index) {
+    const auto byte = static_cast<unsigned char>(pattern[index]);
+    if (byte == '|') {
+      if (!finish_alternative()) return false;
+      continue;
+    }
+    if (used_bits == 64) return false;
+    const uint64_t bit = uint64_t{1} << used_bits++;
+    if (byte == '[') {
+      const size_t close = pattern.find(']', index + 1);
+      if (close == std::string_view::npos || close == index + 1) return false;
+      for (size_t member = index + 1; member < close; ++member) {
+        const auto accepted = static_cast<unsigned char>(pattern[member]);
+        if (accepted == '-' || !is_plain_regex_byte(accepted)) return false;
+        plan.accepts[accepted] |= bit;
+      }
+      index = close;
+    } else {
+      if (!is_plain_regex_byte(byte)) return false;
+      plan.accepts[byte] |= bit;
+    }
+  }
+  return finish_alternative();
+}
+
+bool try_fixed_byte_findall(const PatternState& pattern, std::string_view subject, Value& out) {
+  if (pattern.engine_pattern != pattern.pattern ||
+      !pattern.lookbehinds.empty() || !pattern.boundaries.empty()) {
+    return false;
+  }
+  FixedByteFindallPlan plan;
+  if (!build_fixed_byte_findall_plan(pattern.pattern, plan)) return false;
+
+  // Shift-And keeps each alternative in separate bits. Equal-width
+  // alternatives finish in leftmost order and yield the same bytes on a tie.
+  std::vector<Value> results;
+  uint64_t active = 0;
+  for (size_t index = 0; index < subject.size(); ++index) {
+    active = ((active << 1) | plan.start_mask) &
+        plan.accepts[static_cast<unsigned char>(subject[index])];
+    if ((active & plan.end_mask) != 0) {
+      results.push_back(Value::bytes(subject.substr(index + 1 - plan.width, plan.width)));
+      active = 0;  // findall resumes after each nonoverlapping match.
+    }
+  }
+  out = Value::list(std::move(results));
+  return true;
+}
+
+XLANG3_NOINLINE bool pattern_findall_with_fixed_bytes(
+    Runtime& runtime, const Value* args, uint32_t argc, Value& out, std::string& error, void* user_data) {
+  const auto* bytes = argc == 2 ? value_as_bytes(args[1]) : nullptr;
+  if (bytes != nullptr) {
+    auto* pattern = pattern_state(args[0], error);
+    if (pattern == nullptr) return false;
+    if (pattern->bytes_pattern && pattern->flags == 0 && pattern->group_count == 0) {
+      if (!ensure_pattern_regex(*pattern, error)) return false;
+      // Exact bytes are immutable and retained by the call arguments. Each
+      // result owns its bytes before publishing the result list.
+      if (try_fixed_byte_findall(*pattern, bytes_object_view(*bytes), out)) return true;
+    }
+  }
+  return pattern_findall(runtime, args, argc, out, error, user_data);
+}
+#if defined(_MSC_VER) && defined(_M_X64)
+#pragma code_seg(pop)
+#endif
+
+XLANG3_NOINLINE bool pattern_findall(
+    Runtime&, const Value* args, uint32_t argc, Value& out, std::string& error, void*) {
   if (argc < 2 || argc > 4) {
     error = "Pattern.findall() expected string and optional positions";
     return false;
@@ -4339,7 +4440,7 @@ bool pattern_findall_kw(
   if (!bind_pattern_string_positions("Pattern.findall", args, argc, kwargs, kwargc, values, bound_argc, error)) {
     return false;
   }
-  return pattern_findall(runtime, values, bound_argc, out, error, nullptr);
+  return pattern_findall_with_fixed_bytes(runtime, values, bound_argc, out, error, nullptr);
 }
 
 std::string expand_replacement_template(
@@ -4886,7 +4987,7 @@ Value make_pattern_type(Runtime& runtime) {
       nullptr, nullptr, nullptr, false, pattern_finditer_kw)});
   attrs.push_back({"scanner", runtime.make_native_function("_sre.Pattern.scanner", pattern_scanner,
       nullptr, nullptr, nullptr, false, pattern_scanner_kw)});
-  attrs.push_back({"findall", runtime.make_native_function("_sre.Pattern.findall", pattern_findall,
+  attrs.push_back({"findall", runtime.make_native_function("_sre.Pattern.findall", pattern_findall_with_fixed_bytes,
       nullptr, nullptr, nullptr, false, pattern_findall_kw)});
   attrs.push_back({"sub", runtime.make_native_function(
       "_sre.Pattern.sub", pattern_sub, nullptr, nullptr,
