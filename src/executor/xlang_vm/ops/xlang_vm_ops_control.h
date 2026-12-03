@@ -36,6 +36,13 @@ limitations under the License.
 
 namespace xlang3::xlang_vm::ops {
 
+// For guarded loops whose destination is already Int64 and cannot be
+// changed by a callback before the store. Keep the scalar setter's flag reset.
+static XLANG3_HOT_INLINE void store_known_int64(Value& destination, int64_t value) {
+  destination.flags = 0;
+  destination.as.i64 = value;
+}
+
 template <typename EmitMonitoringEvent, typename RaiseRuntimeError,
           typename RaiseExceptionValue>
 XLANG3_HOT_INLINE XlangVMOpFlow jump(
@@ -441,8 +448,8 @@ XLANG3_NOINLINE inline XlangVMOpFlow for_scalar_arithmetic_loop(
           !xlang_vm_checked_add_i64(current, step, next_counter)) {
         break;
       }
-      value_set_int64(locals[expression.dst], new_accumulator);
-      value_set_int64(locals[in.a], next_counter);
+      store_known_int64(locals[expression.dst], new_accumulator);
+      store_known_int64(locals[in.a], next_counter);
       current = next_counter;
       ++completed;
     }
@@ -600,8 +607,8 @@ XLANG3_NOINLINE inline XlangVMOpFlow for_property_access_loop(
       return XlangVMOpFlow::ContinueLoop;
     }
     value_set_int64(instance->attrs[setter->index].second, stored);
-    value_set_int64(locals[total_slot], total);
-    value_set_int64(locals[in.a], next);
+    store_known_int64(locals[total_slot], total);
+    store_known_int64(locals[in.a], next);
     current = next;
     ++completed;
   }
@@ -988,8 +995,8 @@ XLANG3_NOINLINE inline XlangVMOpFlow for_call_accumulate_loop(
           !xlang_vm_checked_add_i64(current, step, next_counter)) {
         break;
       }
-      value_set_int64(locals[accumulator_slot], new_total);
-      value_set_int64(locals[in.a], next_counter);
+      store_known_int64(locals[accumulator_slot], new_total);
+      store_known_int64(locals[in.a], next_counter);
       current = next_counter;
       ++completed;
     }
