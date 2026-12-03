@@ -1017,6 +1017,31 @@ bool class_has_builtin_base_name_impl(ClassObject* klass, std::string_view name)
   return false;
 }
 
+bool class_has_builtin_comparison_base(ClassObject* klass) {
+  const ClassMroValues* mro = nullptr;
+  std::string ignored;
+  if (!class_mro_values(klass, mro, ignored)) return false;
+  for (const auto& item : *mro) {
+    const auto* base = value_as_class(item);
+    if (base == nullptr) continue;
+    // The payload fallback uses the live MRO names, including the class
+    // itself. Test all four families in one pass over that same MRO.
+    const auto& name = base->name;
+    switch (name.size()) {
+      case 3:
+        if (name == "int") return true;
+        break;
+      case 4:
+        if (name == "list" || name == "dict") return true;
+        break;
+      case 5:
+        if (name == "float") return true;
+        break;
+    }
+  }
+  return false;
+}
+
 bool class_lookup_attr(ClassObject* klass, const std::string& name, Value& out, std::string& error) {
   const ClassMroValues* mro = nullptr;
   if (!class_mro_values(klass, mro, error)) {
@@ -2286,20 +2311,10 @@ bool runtime_value_compare(
       method_name = "__eq__";
       invert_result = true;
     }
-    const bool has_direct_comparison =
-        klass != nullptr && klass->attrs.find(method_name) != klass->attrs.end();
-    // Builtin-base checks matter only when lookup would inherit the comparison.
-    // Check the common direct-method case first so rich comparisons from native
-    // algorithms do not scan the MRO four times for an answer already known.
-    const bool inherited_numeric_comparison =
-        klass != nullptr && !has_direct_comparison &&
-        (class_has_builtin_base_name(klass, "int") ||
-         class_has_builtin_base_name(klass, "float"));
-    const bool inherited_container_comparison =
-        klass != nullptr && !has_direct_comparison &&
-        (class_has_builtin_base_name(klass, "list") ||
-         class_has_builtin_base_name(klass, "dict"));
-    if (inherited_numeric_comparison || inherited_container_comparison) return true;
+    if (klass != nullptr && klass->attrs.find(method_name) == klass->attrs.end() &&
+        class_has_builtin_comparison_base(klass)) {
+      return true;
+    }
 
     // Native algorithms such as _heapq enter rich comparison from C++ rather
     // than an IR CALL instruction, so per-callsite caches cannot help here.
