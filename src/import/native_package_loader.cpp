@@ -1015,9 +1015,9 @@ const X3PackageHost kPackageHostTemplate = {
 std::vector<std::filesystem::path> collect_native_library_candidates(
     Runtime& runtime,
     const std::string& name,
+    const std::filesystem::path& explicit_path,
     NativePackageLookupMode mode) {
   std::vector<std::filesystem::path> out;
-  const auto explicit_path = std::filesystem::u8path(name);
   const auto extension = explicit_path.extension().string();
   if (extension == ".dll" || extension == ".so" || extension == ".dylib") {
     out.push_back(std::filesystem::absolute(explicit_path).lexically_normal());
@@ -1072,13 +1072,32 @@ std::vector<std::filesystem::path> collect_native_library_candidates(
   return out;
 }
 
-bool find_native_library(const std::vector<std::filesystem::path>& candidates, std::filesystem::path& out) {
+bool find_native_library(const std::vector<std::filesystem::path>& candidates,
+                         std::filesystem::path& out,
+                         [[maybe_unused]] bool search_roots) {
   std::error_code ec;
-  for (const auto& candidate : candidates) {
+#if defined(_WIN32)
+  // Root search can emit the same two suffix paths twice. Reuse a confirmed
+  // miss for the same absolute path within this search.
+  bool missing[2] = {};
+#endif
+  for (size_t i = 0; i < candidates.size(); ++i) {
+    const auto& candidate = candidates[i];
+#if defined(_WIN32)
+    bool& previous_miss = missing[i % 2];
+    if (i >= 2 && previous_miss &&
+        candidate.native() == candidates[i - 2].native() && candidate.is_absolute()) {
+      continue;
+    }
+#endif
     if (std::filesystem::is_regular_file(native_filesystem_path(candidate), ec)) {
       out = candidate;
       return true;
     }
+#if defined(_WIN32)
+    previous_miss = search_roots && ec.category() == std::system_category() &&
+                    (ec.value() == ERROR_FILE_NOT_FOUND || ec.value() == ERROR_PATH_NOT_FOUND);
+#endif
   }
   return false;
 }
@@ -1193,8 +1212,9 @@ bool import_native_package(Runtime& runtime, const std::string& package_name,
     NativePackageLookupMode mode, Value& out, std::string& error, bool* library_found) {
   if (library_found) *library_found = false;
   std::filesystem::path library_path;
-  auto candidates = collect_native_library_candidates(runtime, package_name, mode);
-  if (!find_native_library(candidates, library_path)) {
+  const auto package_path = std::filesystem::u8path(package_name);
+  auto candidates = collect_native_library_candidates(runtime, package_name, package_path, mode);
+  if (!find_native_library(candidates, library_path, !package_path.has_parent_path())) {
     error = format_native_not_found(package_name, candidates);
     return false;
   }
