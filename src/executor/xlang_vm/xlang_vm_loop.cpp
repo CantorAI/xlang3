@@ -78,6 +78,10 @@ limitations under the License.
 
 namespace xlang3 {
 
+XLANG3_NOINLINE bool generator_try_reuse_bound_positional(
+    Runtime& runtime, FunctionObject& function, const CallArgsView& args,
+    bool is_async, bool is_coroutine, Value& out);
+
 void generator_vm_visit_references(
     const GeneratorObject& generator,
     const std::function<void(const Value&)>& visit) {
@@ -1012,6 +1016,11 @@ RuntimeResult Interpreter::run_function(
     } else {
       if (call_args.size() != call_fn.params.size()) {
         return bind_count_error(call_fn, call_args);
+      }
+      if (generator_try_reuse_bound_positional(
+              runtime_, *fn_obj, call_args, call_fn.is_async, call_fn.is_coroutine, out)) {
+        made = true;
+        return true;
       }
       args_for_generator.reserve(call_args.size());
       for (size_t i = 0; i < call_args.size(); ++i) {

@@ -38,6 +38,8 @@ namespace xlang3 {
 
 namespace {
 
+constexpr size_t kGeneratorCachedArgCapacity = 8;
+
 thread_local uint32_t g_generator_resume_depth = 0;
 
 struct GeneratorFreeList {
@@ -150,6 +152,15 @@ void clear_generator_vm_states(GeneratorObject& generator) {
   generator.vm_state_reuse_cleanup = nullptr;
 }
 
+XLANG3_FORCE_INLINE void initialize_generator_call_state(
+    GeneratorObject& generator, bool is_async, bool is_coroutine, bool args_bound) {
+  generator.is_async = is_async;
+  generator.is_coroutine = is_coroutine;
+  generator.args_bound = args_bound;
+  value_set_none(generator.return_value);
+  value_set_none(generator.origin);
+}
+
 } // namespace
 
 Value Value::generator(
@@ -165,11 +176,7 @@ Value Value::generator(
   obj->runtime = runtime;
   obj->function = std::move(function);
   obj->args = std::move(args);
-  obj->is_async = is_async;
-  obj->is_coroutine = is_coroutine;
-  obj->args_bound = args_bound;
-  value_set_none(obj->return_value);
-  value_set_none(obj->origin);
+  initialize_generator_call_state(*obj, is_async, is_coroutine, args_bound);
   if (runtime != nullptr && is_coroutine) {
     const int64_t depth = sys_coroutine_origin_tracking_depth();
     if (depth > 0) {
@@ -198,6 +205,58 @@ Value Value::generator(
   v.as.obj = &obj->header;
   return v;
 }
+
+#if defined(_MSC_VER) && defined(_M_X64)
+#pragma code_seg(push, ".text$zz")
+#endif
+// The VM has already verified the ordinary exact-positional signature and
+// argument count. Admitted cache slots can be filled with retain-only copies.
+XLANG3_NOINLINE bool generator_try_reuse_bound_positional(
+    Runtime& runtime, FunctionObject& function, const CallArgsView& args,
+    bool is_async, bool is_coroutine, Value& out) {
+  const size_t count = args.size();
+  if (count == 0 || count > kGeneratorCachedArgCapacity ||
+      !memory::object_caches_alive || generator_free_list.size == 0) return false;
+
+  auto* object = generator_free_list.items[generator_free_list.size - 1];
+  if (object->args.capacity() < count ||
+      (is_coroutine && sys_coroutine_origin_tracking_depth() > 0)) return false;
+  const uint64_t tracking = object->header.gc_tracking_state.load(std::memory_order_relaxed);
+  if (object->header.refcnt.load(std::memory_order_relaxed) != 0 ||
+      (tracking & kGcObjectIndexMask) == kGcObjectIndexNone ||
+      (tracking & kObjectWeakrefFlagsMask) != 0 ||
+      !object->args.empty() || object->function.tag != ValueTag::Invalid ||
+      object->return_value.tag != ValueTag::Invalid || object->origin.tag != ValueTag::Invalid) {
+    return false;
+  }
+  generator_free_list.items[--generator_free_list.size] = nullptr;
+
+  for (size_t index = 0; index < count; ++index) {
+    object->args.push_back(args.get(index));
+  }
+  Value callable;
+  callable.tag = ValueTag::Object;
+  callable.as.obj = &function.header;
+  retain(callable);
+  object->runtime = &runtime;
+  object->function = std::move(callable);
+  initialize_generator_call_state(*object, is_async, is_coroutine, true);
+  xlang_perf_count_object_alloc(ObjectKind::Generator);
+
+  Value prepared;
+  prepared.tag = ValueTag::Object;
+  prepared.as.obj = &object->header;
+  // A recycled object retains its GC index. Make the new lifetime visible
+  // to snapshots only after all fields have been initialized.
+  object->header.refcnt.store(1, std::memory_order_release);
+  // Store after copying all leading and indexed arguments. The output can
+  // alias an argument register or release an object that runs a finalizer.
+  out = std::move(prepared);
+  return true;
+}
+#if defined(_MSC_VER) && defined(_M_X64)
+#pragma code_seg(pop)
+#endif
 
 void generator_release_object(Object* object) {
   if (object->kind == ObjectKind::Generator) {
@@ -230,7 +289,7 @@ void generator_release_object(Object* object) {
     // Coroutine workloads create hundreds of thousands of short-lived
     // generators. Keep a bounded thread-local cache and its GC index to avoid
     // both heap churn and the global tracker lock on create/final release.
-    if (memory::object_caches_alive && generator->args.capacity() <= 8 &&
+    if (memory::object_caches_alive && generator->args.capacity() <= kGeneratorCachedArgCapacity &&
         generator_free_list.size < generator_free_list.items.size()) {
       generator_free_list.items[generator_free_list.size++] = generator;
       return;
