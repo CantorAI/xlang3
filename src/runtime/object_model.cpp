@@ -29,6 +29,7 @@ limitations under the License.
 #include "xlang3/set_object.h"
 #include "xlang3/value.h"
 #include "xlang3/value_hash.h"
+#include "runtime_lock.h"
 #include "../executor/xlang_vm/xlang_vm_inline_call.h"
 
 #include <algorithm>
@@ -2201,6 +2202,16 @@ Value& instance_attribute_storage(InstanceObject& instance) {
   return instance.mapping_storage;
 }
 
+bool builtin_is_native_object_identity_compare(const NativeFunctionObject& native) noexcept;
+
+namespace {
+
+bool object_get_special_method_impl(
+    Runtime& runtime, const Value& object, const std::string& name,
+    Value& out, std::string& error, const NativeFunctionObject** native_identity);
+
+} // namespace
+
 bool runtime_value_compare(
     Runtime& runtime,
     const std::string& op,
@@ -2353,9 +2364,37 @@ bool runtime_value_compare(
 
     Value method;
     std::string ignored;
-    if (!object_get_special_method(runtime, target, method_name, method, ignored)) return true;
-    if (!runtime_call_callable(runtime, method, &argument, 1, out, error)) return false;
-    const Value* not_implemented = runtime.find_builtin("NotImplemented");
+    const NativeFunctionObject* native_identity = nullptr;
+    const bool equality = op == "==" || op == "!=";
+    if (!object_get_special_method_impl(
+            runtime, target, method_name, method, ignored, equality ? &native_identity : nullptr)) {
+      return true;
+    }
+
+    const Value* not_implemented = nullptr;
+    if (native_identity != nullptr) {
+      not_implemented = runtime.find_builtin("NotImplemented");
+    }
+    // The live class lookup selected exactly object.__eq__ or object.__ne__.
+    // Keep their normal callback and the caller's per-operand dispatch order.
+    // An unlocked GC reader, a monitoring callback, or an old result's
+    // finalizer can observe a tracked bound method during the ordinary call.
+    constexpr int64_t native_monitoring = kSysMonitoringEventCall |
+        kSysMonitoringEventCRaise | kSysMonitoringEventCReturn;
+    if (native_identity != nullptr && not_implemented != nullptr &&
+        xlang_runtime_execution_depth() != 0 &&
+        (out.tag != ValueTag::Object || value_is(out, *not_implemented)) &&
+        !sys_monitoring_event_may_dispatch(native_monitoring)) {
+      Value arguments[2] = {target, argument};
+      runtime_set_object_finalization_context(&runtime);
+      if (!native_identity->callback(runtime, arguments, 2, out, error, native_identity->user_data)) {
+        return false;
+      }
+    } else {
+      if (native_identity != nullptr) method = Value::bound_method(target, method);
+      if (!runtime_call_callable(runtime, method, &argument, 1, out, error)) return false;
+      not_implemented = runtime.find_builtin("NotImplemented");
+    }
     handled = not_implemented == nullptr || !value_is(out, *not_implemented);
     if (handled && invert_result) {
       bool truth = false;
@@ -5977,13 +6016,16 @@ bool object_get_class_attr_for_instance(const Value& object, const std::string& 
   return class_lookup_attr(klass, name, out, error);
 }
 
-bool class_get_bound_attr(
+namespace {
+
+bool class_get_bound_attr_impl(
     Runtime& runtime,
     const Value& owner_class,
     const Value& instance,
     const std::string& name,
     Value& out,
-    std::string& error) {
+    std::string& error,
+    const NativeFunctionObject** native_identity = nullptr) {
   auto* class_object = value_as_class(owner_class);
   if (class_object == nullptr || !class_lookup_attr(class_object, name, out, error)) {
     return false;
@@ -6010,9 +6052,14 @@ bool class_get_bound_attr(
     out = Value::bound_method(owner_class, std::move(function));
     return true;
   }
-  if (value_as_function(out) != nullptr ||
-      (value_as_native_function(out) != nullptr && value_as_native_function(out)->bind_as_descriptor)) {
-    out = Value::bound_method(instance, out);
+  const auto* native = value_as_native_function(out);
+  if (value_as_function(out) != nullptr || (native != nullptr && native->bind_as_descriptor)) {
+    if (native_identity != nullptr && native != nullptr &&
+        builtin_is_native_object_identity_compare(*native)) {
+      *native_identity = native;
+    } else {
+      out = Value::bound_method(instance, out);
+    }
     return true;
   }
   if (auto* property = value_as_property(out)) {
@@ -6046,12 +6093,13 @@ bool class_get_bound_attr(
   return true;
 }
 
-bool object_get_special_method(
+bool object_get_special_method_impl(
     Runtime& runtime,
     const Value& object,
     const std::string& name,
     Value& out,
-    std::string& error) {
+    std::string& error,
+    const NativeFunctionObject** native_identity) {
   if (auto* module = value_as_module(object)) {
     return class_get_bound_attr(runtime, module->klass, object, name, out, error);
   }
@@ -6077,7 +6125,7 @@ bool object_get_special_method(
   }
   if (auto* instance = value_as_instance(object)) {
     if (value_as_class(instance->klass) != nullptr) {
-      if (class_get_bound_attr(runtime, instance->klass, object, name, out, error)) {
+      if (class_get_bound_attr_impl(runtime, instance->klass, object, name, out, error, native_identity)) {
         return true;
       }
       if (instance->native_get_attr == nullptr) {
@@ -6091,6 +6139,27 @@ bool object_get_special_method(
     return true;
   }
   return object_get_attr(object, name, out, error);
+}
+
+} // namespace
+
+bool class_get_bound_attr(
+    Runtime& runtime,
+    const Value& owner_class,
+    const Value& instance,
+    const std::string& name,
+    Value& out,
+    std::string& error) {
+  return class_get_bound_attr_impl(runtime, owner_class, instance, name, out, error);
+}
+
+bool object_get_special_method(
+    Runtime& runtime,
+    const Value& object,
+    const std::string& name,
+    Value& out,
+    std::string& error) {
+  return object_get_special_method_impl(runtime, object, name, out, error, nullptr);
 }
 
 bool object_get_class_annotations(Runtime& runtime, const Value& object, Value& out, std::string& error) {

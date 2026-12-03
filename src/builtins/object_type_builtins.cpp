@@ -4234,6 +4234,10 @@ bool builtin_float_getformat(
   return true;
 }
 
+bool builtin_is_native_object_identity_compare(const NativeFunctionObject& native) noexcept {
+  return native.callback == builtin_object_eq || native.callback == builtin_object_ne;
+}
+
 void register_object_type_builtins(Runtime& runtime) {
   std::vector<std::pair<std::string, Value>> object_attrs;
   object_attrs.push_back({"__module__", Value::string("builtins")});
