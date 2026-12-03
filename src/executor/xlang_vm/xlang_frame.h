@@ -196,6 +196,10 @@ struct DictStringGetItemCache {
 };
 
 struct XlangVMInstrCache : XlangVMInstrCacheCore {
+  // Each member supplies its default state. Skip whole-record zeroing
+  // before vector value-initialization constructs those members.
+  XlangVMInstrCache() noexcept {}
+
   GlobalSiteCache global;
   CallSiteCache call;
   AttrSiteCache attr;
