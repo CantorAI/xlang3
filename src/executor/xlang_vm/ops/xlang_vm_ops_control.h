@@ -606,7 +606,12 @@ XLANG3_NOINLINE inline XlangVMOpFlow for_property_access_loop(
       ip += 1;
       return XlangVMOpFlow::ContinueLoop;
     }
-    value_set_int64(instance->attrs[setter->index].second, stored);
+    Value& attribute = instance->attrs[setter->index].second;
+    if (attribute.tag == ValueTag::Int64) {
+      store_known_int64(attribute, stored);
+    } else {
+      value_set_int64(attribute, stored);
+    }
     store_known_int64(locals[total_slot], total);
     store_known_int64(locals[in.a], next);
     current = next;
