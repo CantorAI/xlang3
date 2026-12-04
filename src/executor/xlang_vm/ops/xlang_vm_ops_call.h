@@ -1277,22 +1277,34 @@ XLANG3_HOT_INLINE XlangVMOpFlow call_method(
     }
   }
 
+  const Value* compact_bound_method = nullptr;
   bool receiver_has_direct_method_attr = false;
   if (auto* instance = value_as_instance(regs[in.a])) {
     auto* klass = value_as_class(instance->klass);
     if (instance->native_get_attr != nullptr) {
       receiver_has_direct_method_attr = true;
     } else {
+      bool has_named_slot = false;
       if (klass != nullptr) {
         auto slot_it = klass->instance_slot_indices.find(name);
-        if (slot_it != klass->instance_slot_indices.end() && slot_it->second < instance_slot_count(instance) &&
-            instance_slot_at(instance, slot_it->second).tag != ValueTag::Invalid) {
+        has_named_slot = slot_it != klass->instance_slot_indices.end() &&
+            slot_it->second < instance_slot_count(instance);
+        if (has_named_slot && instance_slot_at(instance, slot_it->second).tag != ValueTag::Invalid) {
           receiver_has_direct_method_attr = true;
         }
       }
       for (const auto& attr : instance->attrs) {
         if (attr.first == name) {
           receiver_has_direct_method_attr = true;
+          // A named slot can require owner validation even when empty.
+          // A materialized dictionary can supersede this compact entry.
+          if (XLANG3_VM_GLOBAL_LOCK && value_as_bound_method(attr.second) != nullptr && klass != nullptr &&
+              !klass->has_getattribute_hook && !has_named_slot &&
+              (name.size() < 2 || name[0] != '_' || name[1] != '_') &&
+              !instance->has_separate_attribute_storage &&
+              value_as_dict(instance->mapping_storage) == nullptr) {
+            compact_bound_method = &attr.second;
+          }
           break;
         }
       }
@@ -2020,7 +2032,12 @@ XLANG3_HOT_INLINE XlangVMOpFlow call_method(
 
   Value method;
   std::string attr_error;
-  if (!attribute_get(regs[in.a], name, method, attr_error)) {
+  if (compact_bound_method != nullptr) {
+    // A direct hit skipped class-cache dispatch. Only a read-only builtin
+    // spec probe ran here, and a spec hit returns before reaching this copy.
+    // Own the bound method before invoking its target, which can reenter.
+    value_assign_fast(method, *compact_bound_method);
+  } else if (!attribute_get(regs[in.a], name, method, attr_error)) {
     if (auto* instance = value_as_instance(regs[in.a])) {
       auto* klass = value_as_class(instance->klass);
       Value hook;
