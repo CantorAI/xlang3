@@ -78,6 +78,21 @@ limitations under the License.
 
 namespace xlang3 {
 
+namespace {
+
+XLANG3_NOINLINE void track_pair_memoryview_results(VMFrame& frame, const ir::Instr& in) {
+  const uint32_t dst = in.dst;
+  const uint32_t second = in.b;
+  if (dst < frame.regs.size() && value_as_memoryview(frame.regs[dst]) != nullptr) {
+    frame.track_memoryview_result(dst);
+  }
+  if (second < frame.regs.size() && value_as_memoryview(frame.regs[second]) != nullptr) {
+    frame.track_memoryview_result(second);
+  }
+}
+
+} // namespace
+
 XLANG3_NOINLINE bool generator_try_reuse_bound_positional(
     Runtime& runtime, FunctionObject& function, const CallArgsView& args,
     bool is_async, bool is_coroutine, Value& out);

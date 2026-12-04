@@ -206,8 +206,7 @@ enum class XlangVMOpFlow {
       }                                                            \
       goto switch_frame;                                           \
     }                                                              \
-    frame.track_memoryview_result(in.dst);                         \
-    frame.track_memoryview_result(in.b);                           \
+    track_pair_memoryview_results(frame, in);                      \
     break;                                                         \
   }
 
