@@ -965,9 +965,9 @@ XLANG3_NOINLINE inline XlangVMOpFlow for_call_accumulate_loop(
   const bool cached_shape = cached != nullptr &&
       cached->kind == CallSiteKind::InlineArgBinaryFunction &&
       cached->function != nullptr && module_target_matches &&
+      cached->function_code_version == cached->function->code_version &&
       cached->inline_op == ir::Op::Add && cached->next_op == ir::Op::Add &&
-      cached->has_next && !cached->next_is_constant && cached->lhs_slot < 3 &&
-      cached->rhs_slot < 3 && cached->next_arg < 3;
+      cached->has_next && !cached->next_is_constant;
   const int64_t bound = fn.constants[in.b].as.i64;
   const int64_t first_constant = fn.constants[fn.code[first_two_args_ip].c].as.i64;
   const int64_t last_constant = fn.constants[fn.code[last_arg_ip].a].as.i64;
@@ -976,41 +976,51 @@ XLANG3_NOINLINE inline XlangVMOpFlow for_call_accumulate_loop(
       locals[in.a].tag == ValueTag::Int64 && locals[accumulator_slot].tag == ValueTag::Int64 &&
       locals[in.a].as.i64 < bound;
   if (eligible) {
-    int64_t current = locals[in.a].as.i64;
-    size_t completed = 0;
-    bool must_return_to_dispatcher = false;
-    while (current < bound) {
-      if ((completed & 31u) == 0 &&
-          (interpreter_pending_events() != 0 ||
-           sys_monitoring_event_may_dispatch(kSysMonitoringEventAll))) {
-        must_return_to_dispatcher = true;
-        break;
+    // Only the loop counter changes across these guarded iterations. Resolve
+    // the cached operand positions before entering the checked arithmetic loop.
+    const uint32_t left_slot = cached->lhs_slot;
+    const uint32_t right_slot = cached->rhs_slot;
+    const uint32_t final_slot = cached->next_arg;
+    if (left_slot < 3 && right_slot < 3 && final_slot < 3) {
+      const int64_t left_constant = left_slot == 1 ? first_constant : last_constant;
+      const int64_t right_constant = right_slot == 1 ? first_constant : last_constant;
+      const int64_t final_constant = final_slot == 1 ? first_constant : last_constant;
+      int64_t current = locals[in.a].as.i64;
+      size_t completed = 0;
+      bool must_return_to_dispatcher = false;
+      while (current < bound) {
+        if ((completed & 31u) == 0 &&
+            (interpreter_pending_events() != 0 ||
+             sys_monitoring_event_may_dispatch(kSysMonitoringEventAll))) {
+          must_return_to_dispatcher = true;
+          break;
+        }
+        const int64_t left = left_slot == 0 ? current : left_constant;
+        const int64_t right = right_slot == 0 ? current : right_constant;
+        const int64_t final_operand = final_slot == 0 ? current : final_constant;
+        int64_t intermediate = 0;
+        int64_t function_value = 0;
+        int64_t new_total = 0;
+        int64_t next_counter = 0;
+        if (!xlang_vm_checked_add_i64(left, right, intermediate) ||
+            !xlang_vm_checked_add_i64(intermediate, final_operand, function_value) ||
+            !xlang_vm_checked_add_i64(
+                locals[accumulator_slot].as.i64, function_value, new_total) ||
+            !xlang_vm_checked_add_i64(current, step, next_counter)) {
+          break;
+        }
+        store_known_int64(locals[accumulator_slot], new_total);
+        store_known_int64(locals[in.a], next_counter);
+        current = next_counter;
+        ++completed;
       }
-      const int64_t arguments[3] = {current, first_constant, last_constant};
-      int64_t intermediate = 0;
-      int64_t function_value = 0;
-      int64_t new_total = 0;
-      int64_t next_counter = 0;
-      if (!xlang_vm_checked_add_i64(
-              arguments[cached->lhs_slot], arguments[cached->rhs_slot], intermediate) ||
-          !xlang_vm_checked_add_i64(
-              intermediate, arguments[cached->next_arg], function_value) ||
-          !xlang_vm_checked_add_i64(
-              locals[accumulator_slot].as.i64, function_value, new_total) ||
-          !xlang_vm_checked_add_i64(current, step, next_counter)) {
-        break;
+      if (completed != 0) {
+        frame.release_memoryviews_for_skipped_local_add(fn, increment_ip + 1, fallback_span);
+        if (!must_return_to_dispatcher && current >= bound) ip = in.dst;
+        return XlangVMOpFlow::ContinueLoop;
       }
-      store_known_int64(locals[accumulator_slot], new_total);
-      store_known_int64(locals[in.a], next_counter);
-      current = next_counter;
-      ++completed;
+      if (must_return_to_dispatcher) return XlangVMOpFlow::ContinueLoop;
     }
-    if (completed != 0) {
-      frame.release_memoryviews_for_skipped_local_add(fn, increment_ip + 1, fallback_span);
-      if (!must_return_to_dispatcher && current >= bound) ip = in.dst;
-      return XlangVMOpFlow::ContinueLoop;
-    }
-    if (must_return_to_dispatcher) return XlangVMOpFlow::ContinueLoop;
   }
   if (allow_guarded_fast_path && locals[in.a].tag == ValueTag::Int64 &&
       locals[in.a].as.i64 >= bound && !observable) {
