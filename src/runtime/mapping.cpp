@@ -1337,7 +1337,7 @@ bool mapping_set_item(Value& object, const Value& key, const Value& item, std::s
       for (auto& entry : module->extra_globals) {
         if (value_key_equal(entry.first, key)) {
           value_assign_fast(entry.second, item);
-          ++module->version;
+          module->version = next_class_version_tag();
           module_sync_namespace_dict(*module);
           return true;
         }
@@ -1347,7 +1347,7 @@ bool mapping_set_item(Value& object, const Value& key, const Value& item, std::s
       value_assign_fast(owned_key, key);
       value_assign_fast(owned_item, item);
       module->extra_globals.push_back({std::move(owned_key), std::move(owned_item)});
-      ++module->version;
+      module->version = next_class_version_tag();
       module_sync_namespace_dict(*module);
       return true;
     }
@@ -1474,7 +1474,7 @@ bool mapping_delete_item(Value& object, const Value& key, std::string& error) {
       for (auto it = module->extra_globals.begin(); it != module->extra_globals.end(); ++it) {
         if (value_key_equal(it->first, key)) {
           module->extra_globals.erase(it);
-          ++module->version;
+          module->version = next_class_version_tag();
           module_sync_namespace_dict(*module);
           return true;
         }
@@ -1788,9 +1788,11 @@ bool mapping_clear(Value& value, std::string& error) {
       value_set_invalid(slot);
     }
     module->name_to_slot.clear();
+    // Extra globals can release Values that reenter compiled global lookup.
+    module->version = next_class_version_tag();
     module->extra_globals.clear();
     module->name.clear();
-    ++module->version;
+    module->version = next_class_version_tag();
     module_sync_namespace_dict(*module);
     return true;
   }

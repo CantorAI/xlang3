@@ -21,6 +21,7 @@ limitations under the License.
 #include "xlang3/ir.h"
 #include "xlang3/module_object.h"
 #include "xlang3/runtime.h"
+#include "runtime_lock.h"
 
 #include <algorithm>
 #include <array>
@@ -181,9 +182,12 @@ struct GlobalSiteCache {
 };
 
 inline void xlang_vm_clear_global_cache_on_return(GlobalSiteCache& cache) {
-  // Kind 3 contains only a canonical Runtime-owned builtin value and scalar
-  // module identity/version guards. Keep that proof warm across short function
-  // frames; all globals/locals-derived owning Values still clear at frame exit.
+  // A kind-1 record with an empty value owns no namespace or payload. Its
+  // module's process-wide version proves both identity and binding freshness
+  // when the next frame checks its live namespace.
+  if (XLANG3_VM_GLOBAL_LOCK && cache.kind == 1 && cache.value.tag == ValueTag::Invalid) return;
+  // A kind-3 owner is a canonical Runtime-owned builtin. Other retained
+  // values must retire at the same frame boundary as before.
   if (cache.kind != 3) cache = GlobalSiteCache{};
 }
 
@@ -619,7 +623,7 @@ private:
         // These guarded records already survive return. If their owning
         // fields are empty, retain them in place instead of zeroing the whole
         // payload and reconstructing its scalar guards at every activation.
-        // Global owners above and monitoring masks below still clear on pop.
+        // Global value owners above and monitoring masks below still clear on pop.
         if (keep && cache.attr.value.tag == ValueTag::Invalid &&
             cache.attr.getter_const.tag == ValueTag::Invalid &&
             cache.attr.setter_const.tag == ValueTag::Invalid &&

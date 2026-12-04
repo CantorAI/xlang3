@@ -996,7 +996,7 @@ Runtime::~Runtime() {
       module->slots.clear();
       module->name_to_slot.clear();
       module->extra_globals.clear();
-      ++module->version;
+      module->version = next_class_version_tag();
       module_sync_namespace_dict(*module);
     }
   }
@@ -2574,7 +2574,6 @@ bool Runtime::import_module(const std::string& name, Value& out, std::string& er
         } else if (auto* original = value_as_module(cached->second)) {
           Value fresh = Value::module(original->name);
           auto* cloned = value_as_module(fresh);
-          cloned->version = original->version;
           cloned->name_to_slot = original->name_to_slot;
           cloned->slots = original->slots;
           cloned->extra_globals = original->extra_globals;

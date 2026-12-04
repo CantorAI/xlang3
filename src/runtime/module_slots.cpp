@@ -13,6 +13,7 @@ See the License for the specific language governing permissions and
 limitations under the License.
 */
 #include "xlang3/module_object.h"
+#include "xlang3/object_model.h"
 
 #include <unordered_set>
 
@@ -71,9 +72,11 @@ bool module_ensure_attr_slots(Value& object, const std::vector<std::string>& nam
     new_slot_map[entry.first] = static_cast<uint32_t>(new_slots.size());
     new_slots.push_back(std::move(entry.second));
   }
+  // The old slots can release objects before the new layout is installed.
+  module->version = next_class_version_tag();
   module->slots = std::move(new_slots);
   module->name_to_slot = std::move(new_slot_map);
-  ++module->version;
+  module->version = next_class_version_tag();
   return true;
 }
 

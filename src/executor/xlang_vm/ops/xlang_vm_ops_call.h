@@ -5377,10 +5377,8 @@ XLANG3_HOT_INLINE XlangVMOpFlow call_module_method(
   // in.a names a compiled global, not the live Module's physical slot. Reuse
   // only that binding's index under the same mutation guard as LoadModuleSlot;
   // always reread its live Value before the existing export/call dispatch.
-  // The frame owns globals_module throughout this activation, and frame pop
-  // clears the global payload even when a scalar CallMethod proof survives.
-  // Do not retain a receiver/callee or carry this local-version proof across
-  // activations: Module versions alone do not prevent pointer-reuse ABA.
+  // The module's process-wide version guards this scalar proof across
+  // frame reuse. No receiver or callee is retained by the slot cache.
   if (global_cache.kind == 1 && global_cache.version == globals_module_obj->version &&
       global_cache.slot < globals_module_obj->slots.size() &&
       globals_module_obj->slots[global_cache.slot].tag != ValueTag::Invalid) {

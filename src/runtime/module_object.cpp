@@ -49,6 +49,8 @@ T* allocate_module_object(ObjectKind kind) {
   auto* obj = new T();
   obj->header.kind = kind;
   obj->header.refcnt = 1;
+  // A module gets a process-wide version before the collector can expose it.
+  obj->version = next_class_version_tag();
   xlang_perf_count_object_alloc(kind);
   gc_track_object(&obj->header);
   return obj;
@@ -409,7 +411,7 @@ bool module_set_attr(Value& object, const std::string& name, const Value& value,
       return false;
     }
     value_assign_fast(module->klass, value);
-    ++module->version;
+    module->version = next_class_version_tag();
     return true;
   }
   if (name == "__name__" && value_as_string(value) != nullptr) {
@@ -447,7 +449,7 @@ bool module_set_attr(Value& object, const std::string& name, const Value& value,
       module->slots.push_back(value);
     }
   }
-  ++module->version;
+  module->version = next_class_version_tag();
   if (name == "__builtins__") ++module->builtins_version;
   module_update_namespace_entry(*module, name, value);
   return true;
@@ -479,7 +481,7 @@ bool module_delete_attr(Value& object, const std::string& name, std::string& err
     value_set_invalid(module->slots[it->second]);
     module->name_to_slot.erase(it);
   }
-  ++module->version;
+  module->version = next_class_version_tag();
   if (name == "__builtins__") ++module->builtins_version;
   module_delete_namespace_entry(*module, name);
   return true;

@@ -420,10 +420,11 @@ XLANG3_HOT_INLINE XlangVMOpFlow load_module_slot(
     const auto bound = globals_module_obj->name_to_slot.find(name);
     if (bound != globals_module_obj->name_to_slot.end() && bound->second == in.a &&
         in.a < globals_module_obj->slots.size() && globals_module_obj->slots[in.a].tag != ValueTag::Invalid) {
+      const auto lookup_version = globals_module_obj->version;
       value_assign_fast(regs[in.dst], globals_module_obj->slots[in.a]);
       global_cache.kind = 1;
       global_cache.slot = in.a;
-      global_cache.version = globals_module_obj->version;
+      global_cache.version = lookup_version;
       return XlangVMOpFlow::Next;
     }
     std::string slot_error;
@@ -431,10 +432,11 @@ XLANG3_HOT_INLINE XlangVMOpFlow load_module_slot(
     if (module_find_attr_slot(globals_module, name, dynamic_slot, slot_error) &&
         dynamic_slot < globals_module_obj->slots.size() &&
         globals_module_obj->slots[dynamic_slot].tag != ValueTag::Invalid) {
+      const auto lookup_version = globals_module_obj->version;
       value_assign_fast(regs[in.dst], globals_module_obj->slots[dynamic_slot]);
       global_cache.kind = 1;
       global_cache.slot = dynamic_slot;
-      global_cache.version = globals_module_obj->version;
+      global_cache.version = lookup_version;
       return XlangVMOpFlow::Next;
     }
     Value builtin;
@@ -604,9 +606,10 @@ XLANG3_HOT_INLINE XlangVMOpFlow load_global(
     if (module_find_attr_slot(globals_module, name, slot, error) &&
         slot < globals_module_obj->slots.size() &&
         globals_module_obj->slots[slot].tag != ValueTag::Invalid) {
+      const auto lookup_version = globals_module_obj->version;
       value_assign_fast(regs[in.dst], globals_module_obj->slots[slot]);
       global_cache.slot = slot;
-      global_cache.version = globals_module_obj->version;
+      global_cache.version = lookup_version;
       global_cache.kind = 1;
       return XlangVMOpFlow::Next;
     }
