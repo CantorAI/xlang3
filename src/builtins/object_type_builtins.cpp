@@ -1062,7 +1062,7 @@ bool builtin_isinstance_values(
   if (!result) {
     Value reported_type;
     std::string reported_error;
-    if (object_get_attr(object, "_spec_class", reported_type, reported_error) &&
+    if (object_probe_attr(object, "_spec_class", reported_type, reported_error) &&
         value_as_class(reported_type) != nullptr &&
         !class_tuple_matches_reported_type(runtime, reported_type, class_info, result, error)) {
       return false;

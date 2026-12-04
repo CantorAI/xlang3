@@ -352,6 +352,9 @@ void slot_descriptor_set_owner_class(Value& descriptor, const Value& owner_class
 std::string object_model_to_string(const Value& value);
 
 bool object_get_attr(const Value& object, const std::string& name, Value& out, std::string& error);
+// Raw optional lookup for callers that discard the error on a miss.
+bool object_probe_attr(
+    const Value& object, const std::string& name, Value& out, std::string& error);
 bool object_get_super_method_for_call(
     const Value& object, const std::string& name, Value& method, Value& receiver);
 void function_capture_builtins(Runtime& runtime, FunctionObject& function, const Value& globals);

@@ -5226,6 +5226,71 @@ bool object_get_attr(const Value& object, const std::string& name, Value& out, s
   return false;
 }
 
+#if defined(_MSC_VER) && defined(_M_X64)
+// Keep the new optional probe at the end of .text to limit displacement of existing code.
+#pragma code_seg(push, ".text$zz")
+#endif
+namespace {
+
+bool instance_attribute_is_definitely_absent(const Value& object, const std::string& name) {
+  const auto* instance = value_as_instance(object);
+  if (instance == nullptr || !XLANG3_VM_GLOBAL_LOCK || xlang_runtime_execution_depth() == 0) return false;
+  if (instance->native_get_attr != nullptr) return false;
+
+  // The raw lookup supplies some attributes even when no key exists.
+  if (name.empty() || name == "args" || name.compare(0, 2, "__") == 0) return false;
+  auto* klass = value_as_class(instance->klass);
+  if (klass == nullptr || instance->has_separate_attribute_storage ||
+      instance->mapping_storage.tag != ValueTag::Invalid ||
+      instance->sequence_storage.tag != ValueTag::Invalid) return false;
+
+  const uint32_t slot_count = instance_slot_count(instance);
+  if (slot_count != 0) {
+    const auto slot = klass->instance_slot_indices.find(name);
+    if (slot != klass->instance_slot_indices.end() && slot->second < slot_count) return false;
+  }
+  for (const auto& attr : instance->attrs) {
+    if (attr.first == name || attr.first == "_value_" ||
+        attr.first == "__xlang3_string_value__" || attr.first == "__xlang3_bytes_value__") {
+      return false;
+    }
+  }
+
+  // Read the live class keys using the same cached MRO order as raw lookup.
+  // If the cache needs repair, the full lookup owns that work and its errors.
+  ClassMroValues order;
+  if (const auto* published = value_as_tuple(klass->public_mro_cache)) {
+    order.bind(&published->items);
+  } else if (klass->mro_cache_version == klass->version && !klass->mro_cache.empty()) {
+    order.bind(&klass->mro_cache);
+  } else {
+    return false;
+  }
+  if (order.size() == 0 || value_as_class(order[0]) != klass) return false;
+  for (const auto& entry : order) {
+    const auto* owner = value_as_class(entry);
+    if (owner == nullptr) return false;
+    const auto attr = owner->attrs.find(name);
+    if (attr != owner->attrs.end() && attr->second.tag != ValueTag::Invalid) return false;
+  }
+
+  // Preserve the view binding the stock cached-MRO path would perform.
+  klass->mro_values_view = order;
+  return true;
+}
+
+} // namespace
+
+XLANG3_NOINLINE bool object_probe_attr(
+    const Value& object, const std::string& name, Value& out, std::string& error) {
+  if (instance_attribute_is_definitely_absent(object, name)) return false;
+  return object_get_attr(object, name, out, error);
+}
+
+#if defined(_MSC_VER) && defined(_M_X64)
+#pragma code_seg(pop)
+#endif
+
 bool object_set_attr(Value& object, const std::string& name, const Value& value, std::string& error) {
   if (object.tag == ValueTag::Object && object.as.obj != nullptr &&
       object.as.obj->kind == ObjectKind::File) {
