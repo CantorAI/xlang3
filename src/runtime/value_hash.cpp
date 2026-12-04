@@ -15,6 +15,7 @@ limitations under the License.
 #include "xlang3/value_hash.h"
 
 #include "xlang3/builtins.h"
+#include "xlang3/compiler.h"
 #include "xlang3/functional_iterators.h"
 #include "xlang3/object_model.h"
 #include "xlang3/runtime.h"
@@ -29,6 +30,7 @@ namespace xlang3 {
 namespace {
 
 constexpr size_t kHashNotCached = static_cast<size_t>(-1);
+constexpr size_t kNoneKeyHash = 0x9e3779b97f4a7c15ull;
 
 size_t immutable_bytes_hash(const BytesObject& object) {
   size_t hash = object.cached_hash.load(std::memory_order_relaxed);
@@ -52,6 +54,44 @@ bool intrinsic_tuple_hash_member(const Value& item) {
       const auto* nested = reinterpret_cast<const TupleObject*>(item.as.obj);
       return nested->construction_complete &&
           nested->cached_intrinsic_hash.load(std::memory_order_relaxed) != kHashNotCached;
+    }
+    default:
+      return false;
+  }
+}
+
+// Supply both an exact hash and proof of cache eligibility.
+// Keep member dispatch out of the top-level string and bytes hashes.
+XLANG3_NOINLINE bool try_intrinsic_tuple_member_hash(const Value& item, size_t& out) {
+  switch (item.tag) {
+    case ValueTag::None:
+      out = kNoneKeyHash;
+      return true;
+    case ValueTag::Bool:
+    case ValueTag::Int64:
+      return value_int_like_hash(item, out);
+    case ValueTag::Object:
+      break;
+    default:
+      return false;
+  }
+  if (item.as.obj == nullptr) return false;
+  switch (item.as.obj->kind) {
+    case ObjectKind::String:
+      out = string_object_hash(*reinterpret_cast<const StringObject*>(item.as.obj));
+      return true;
+    case ObjectKind::Bytes:
+      out = immutable_bytes_hash(*reinterpret_cast<const BytesObject*>(item.as.obj));
+      return true;
+    case ObjectKind::BigInt:
+      return value_int_like_hash(item, out);
+    case ObjectKind::Tuple: {
+      const auto* nested = reinterpret_cast<const TupleObject*>(item.as.obj);
+      if (!nested->construction_complete) return false;
+      const size_t cached = nested->cached_intrinsic_hash.load(std::memory_order_relaxed);
+      if (cached == kHashNotCached) return false;
+      out = cached;
+      return true;
     }
     default:
       return false;
@@ -330,7 +370,7 @@ bool value_hash_key(const Value& value, size_t& out, std::string& error) {
       error = "invalid value is not hashable";
       return false;
     case ValueTag::None:
-      out = 0x9e3779b97f4a7c15ull;
+      out = kNoneKeyHash;
       return true;
     case ValueTag::Bool:
       return value_int_like_hash(value, out);
@@ -413,12 +453,11 @@ bool value_hash_key(const Value& value, size_t& out, std::string& error) {
         bool intrinsic = tuple->construction_complete;
         for (const auto& item : tuple->items) {
           size_t item_hash = 0;
-          if (!value_hash_key(item, item_hash, error)) {
-            return false;
-          }
+          const bool known_intrinsic = intrinsic && try_intrinsic_tuple_member_hash(item, item_hash);
+          if (!known_intrinsic && !value_hash_key(item, item_hash, error)) return false;
           hash = (hash ^ item_hash) * 1000003ul;
           hash ^= tuple->items.size();
-          intrinsic = intrinsic && intrinsic_tuple_hash_member(item);
+          if (intrinsic && !known_intrinsic) intrinsic = intrinsic_tuple_hash_member(item);
         }
         out = hash == static_cast<size_t>(-1) ? static_cast<size_t>(-2) : hash;
         // A fresh BPE pair participates in multiple native dict hashes. Reuse
