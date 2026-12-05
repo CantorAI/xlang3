@@ -1,0 +1,35 @@
+{
+  "outcome": "passed",
+  "scope": "Real POSIX native-path stat/fstat ownership and permission-aware mkdir",
+  "parentEngineCommit": "2ed830a0bd8832f6dd1d702b5ca55a4f2e0570d9",
+  "sources": {
+    "src/runtime/modules/system/os_module.cpp": "2852af28c335d8bab3ded2daaa92d7023f91ecec2315ad308792fe417761f883",
+    "tests/run_fixtures.py": "1e53a004cd5b89bff638d9f5d5cc0eb8e75c024a88674c613caebfe4a108b559",
+    "tests/fixtures/core/posix_process_identities.py": "37e2de57fc1ff591313e9982d278fae6cba439df0b03dc819ed1702deb6261b4",
+    "tests/fixtures/expected/posix_process_identities.out": "d9d14ee3975d56bf349251d130eb522248f182af9075ef392ca7e7d423061009",
+    "tests/fixtures/core/posix_private_file_metadata.py": "37100f904d19f639c60229b575be1200ace74810bda87342d0fc96d47146ae4a",
+    "tests/fixtures/expected/posix_private_file_metadata.out": "875c961eff92dd1d613538c527bf89decd6e7e7e20f9148acba15b4d50768a30"
+  },
+  "sourceInputsSha256": "3b69f0fd2f61520fc91f033887492837f6929e8406b1b5f8de9b45ab880f6440",
+  "runtimeFiles": {
+    "xlang3": "97ec927d7c40f4f8e01d770a1b16b3babc6b15a140accead48f56be0f2be429c",
+    "libxlang3_runtime.so": "b35af1d461f455a4809d25413e9b8ee1ab017d331f961809cd8f25a6345dbf0f"
+  },
+  "additionalLogs": {
+    "root-file-ownership.log": "6570fd552ef7619f09d294bed1ec1f9f8fd15ecd9621fb2d0388c3caed58547f",
+    "windows-unmodified-branch.log": "6570fd552ef7619f09d294bed1ec1f9f8fd15ecd9621fb2d0388c3caed58547f"
+  },
+  "previousAttempt": {
+    "outcome": "failed",
+    "recordSha256": "991acc0076d8443ee961a267489f00c137ffb08dd4419f61125625b71a6389a6",
+    "phase": "native-focused-fixtures",
+    "reason": "New fixture omitted explicit ctypes C pointer signatures; original failure retained. Fixture signatures corrected, same runtime bytes requalified in a distinct complete run."
+  },
+  "limits": [
+    "458 cases:442 golden passes,16 identical fixed-baseline failures,zero new regressions; not a clean suite.",
+    "Full unchanged performance gate passes fixed cfc86af2 Release baseline,all11 cases,21 pairs,5 warmups,10%.",
+    "Root check changes ownership only on its own temporary file and restores it. Non-root native fixture also passes.",
+    "Existing Windows runtime executes only the unchanged platform-skip branch; no Windows/macOS release qualification.",
+    "Private filesystem metadata is not real-model,REST/DB settlement or shared-activation acceptance."
+  ]
+}

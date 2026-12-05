@@ -1,0 +1,1972 @@
+{
+  "runtime": "xlang3",
+  "cases": 458,
+  "candidateGoldenPasses": 442,
+  "existingBaselineFailures": [
+    {
+      "case": "subprocess_inherits_chdir",
+      "status": "baseline-failure",
+      "candidateError": "subprocess_inherits_chdir output mismatch\n--- expected ---\nTrue\nTrue\n--- actual ---\nFalse\nTrue",
+      "baselineError": "subprocess_inherits_chdir output mismatch\n--- expected ---\nTrue\nTrue\n--- actual ---\nFalse\nTrue"
+    },
+    {
+      "case": "abc_runtime",
+      "status": "baseline-failure",
+      "candidateError": "abc_runtime output mismatch\n--- expected ---\nTrue\nabstract-pair True\nproperty-clone 3 True\npure-abc PureConcrete True\nregistry True True\nclass-keywords True\n--- actual ---\nFalse\nabstract-pair True\nproperty-clone 3 True\npure-abc PureConcrete True\nregistry True True\nclass-keywords True",
+      "baselineError": "abc_runtime output mismatch\n--- expected ---\nTrue\nabstract-pair True\nproperty-clone 3 True\npure-abc PureConcrete True\nregistry True True\nclass-keywords True\n--- actual ---\nFalse\nabstract-pair True\nproperty-clone 3 True\npure-abc PureConcrete True\nregistry True True\nclass-keywords True"
+    },
+    {
+      "case": "ctypes_pointer_return",
+      "status": "baseline-failure",
+      "candidateError": "ctypes_pointer_return output mismatch\n--- expected ---\nlocal True 42 42\nnull False\nnull-error NULL pointer access\nnative LP_c_wchar True 1 True\nuntyped-null True\nuntyped-buffer True True\ntyped-null rejected\n--- actual ---\nlocal True 42 42\nnull False\nnull-error NULL pointer access",
+      "baselineError": "ctypes_pointer_return output mismatch\n--- expected ---\nlocal True 42 42\nnull False\nnull-error NULL pointer access\nnative LP_c_wchar True 1 True\nuntyped-null True\nuntyped-buffer True True\ntyped-null rejected\n--- actual ---\nlocal True 42 42\nnull False\nnull-error NULL pointer access"
+    },
+    {
+      "case": "ctypes_cast_errcheck_array",
+      "status": "baseline-failure",
+      "candidateError": "ctypes_cast_errcheck_array output mismatch\n--- expected ---\ncast True 42\narray 1 b'serverAuth'\nerrcheck-original True\nerrcheck-replace ('checked', True, 1)\n--- actual ---\ncast True 42\narray 1 b'serverAuth'",
+      "baselineError": "ctypes_cast_errcheck_array output mismatch\n--- expected ---\ncast True 42\narray 1 b'serverAuth'\nerrcheck-original True\nerrcheck-replace ('checked', True, 1)\n--- actual ---\ncast True 42\narray 1 b'serverAuth'"
+    },
+    {
+      "case": "ast_match_patterns",
+      "status": "baseline-failure",
+      "candidateError": "ast_match_patterns failed (-11):\n",
+      "baselineError": "ast_match_patterns failed (-11):\n"
+    },
+    {
+      "case": "match_protocol_semantics",
+      "status": "baseline-failure",
+      "candidateError": "match_protocol_semantics failed (-11):\n",
+      "baselineError": "match_protocol_semantics failed (-11):\n"
+    },
+    {
+      "case": "oserror_subclass_errno",
+      "status": "baseline-failure",
+      "candidateError": "oserror_subclass_errno output mismatch\n--- expected ---\n2 FileNotFoundError 2 probe\n3 ProcessLookupError 3 probe\n4 InterruptedError 4 probe\n11 BlockingIOError 11 probe\n13 PermissionError 13 probe\n17 FileExistsError 17 probe\n32 BrokenPipeError 32 probe\n10035 BlockingIOError 10035 probe\n10053 ConnectionAbortedError 10053 probe\n10054 ConnectionResetError 10054 probe\n10060 TimeoutError 10060 probe\n10061 ConnectionRefusedError 10061 probe\n--- actual ---\n2 FileNotFoundError 2 probe\n3 ProcessLookupError 3 probe\n4 InterruptedError 4 probe\n11 BlockingIOError 11 probe\n13 PermissionError 13 probe\n17 FileExistsError 17 probe\n32 BrokenPipeError 32 probe\n10035 OSError 10035 probe\n10053 OSError 10053 probe\n10054 OSError 10054 probe\n10060 TimeoutError 10060 probe\n10061 OSError 10061 probe",
+      "baselineError": "oserror_subclass_errno output mismatch\n--- expected ---\n2 FileNotFoundError 2 probe\n3 ProcessLookupError 3 probe\n4 InterruptedError 4 probe\n11 BlockingIOError 11 probe\n13 PermissionError 13 probe\n17 FileExistsError 17 probe\n32 BrokenPipeError 32 probe\n10035 BlockingIOError 10035 probe\n10053 ConnectionAbortedError 10053 probe\n10054 ConnectionResetError 10054 probe\n10060 TimeoutError 10060 probe\n10061 ConnectionRefusedError 10061 probe\n--- actual ---\n2 FileNotFoundError 2 probe\n3 ProcessLookupError 3 probe\n4 InterruptedError 4 probe\n11 BlockingIOError 11 probe\n13 PermissionError 13 probe\n17 FileExistsError 17 probe\n32 BrokenPipeError 32 probe\n10035 OSError 10035 probe\n10053 OSError 10053 probe\n10054 OSError 10054 probe\n10060 TimeoutError 10060 probe\n10061 OSError 10061 probe"
+    },
+    {
+      "case": "os_process_windows",
+      "status": "baseline-failure",
+      "candidateError": "os_process_windows failed (1):\nos-process-source False\nTraceback (most recent call last):\n  File \"/home/shawn/mira-posix-stat-20261128/source/tests/fixtures/core/os_process_windows.py\", line 10, in <module>\n    os.P_WAIT,\n    ^^^^^^^^^\nAttributeError: module 'os' has no attribute 'P_WAIT'\n",
+      "baselineError": "os_process_windows failed (1):\nos-process-source False\nTraceback (most recent call last):\n  File \"/home/shawn/mira-posix-stat-20261128/source/tests/fixtures/core/os_process_windows.py\", line 10, in <module>\n    os.P_WAIT,\n    ^^^^^^^^^\nAttributeError: module 'os' has no attribute 'P_WAIT'\n"
+    },
+    {
+      "case": "zipimport_module",
+      "status": "baseline-failure",
+      "candidateError": "zipimport_module output mismatch\n--- expected ---\nTrue True\nTrue VALUE = 314\nb'zip data'\nTrue\nTrue\nmod True True\nTrue True\n314 True\nTrue True\nfresh True\nnew-hash True 8 True\ncruft-ok True\nImportError True\nVALUE = 'descriptor'\n--- actual ---\nTrue True\nTrue VALUE = 314\nb'zip data'\nFalse\nFalse\nmod True False\nTrue True\n314 True\nTrue True\nfresh True\nnew-hash True 8 True\ncruft-ok True\nImportError True\nVALUE = 'descriptor'",
+      "baselineError": "zipimport_module output mismatch\n--- expected ---\nTrue True\nTrue VALUE = 314\nb'zip data'\nTrue\nTrue\nmod True True\nTrue True\n314 True\nTrue True\nfresh True\nnew-hash True 8 True\ncruft-ok True\nImportError True\nVALUE = 'descriptor'\n--- actual ---\nTrue True\nTrue VALUE = 314\nb'zip data'\nFalse\nFalse\nmod True False\nTrue True\n314 True\nTrue True\nfresh True\nnew-hash True 8 True\ncruft-ok True\nImportError True\nVALUE = 'descriptor'"
+    },
+    {
+      "case": "socket_bytes_hostname",
+      "status": "baseline-failure",
+      "candidateError": "socket_bytes_hostname output mismatch\n--- expected ---\n('127.0.0.1', 80)\n[('EAI_AGAIN', 11002), ('EAI_BADFLAGS', 10022), ('EAI_FAIL', 11003), ('EAI_FAMILY', 10047), ('EAI_MEMORY', 8), ('EAI_NODATA', 11001), ('EAI_NONAME', 11001), ('EAI_SERVICE', 10109), ('EAI_SOCKTYPE', 10044)]\nTypeError getaddrinfo() argument 1 must be string or None\n--- actual ---\n('127.0.0.1', 80)\n[]\nTypeError getaddrinfo() argument 1 must be string or None",
+      "baselineError": "socket_bytes_hostname output mismatch\n--- expected ---\n('127.0.0.1', 80)\n[('EAI_AGAIN', 11002), ('EAI_BADFLAGS', 10022), ('EAI_FAIL', 11003), ('EAI_FAMILY', 10047), ('EAI_MEMORY', 8), ('EAI_NODATA', 11001), ('EAI_NONAME', 11001), ('EAI_SERVICE', 10109), ('EAI_SOCKTYPE', 10044)]\nTypeError getaddrinfo() argument 1 must be string or None\n--- actual ---\n('127.0.0.1', 80)\n[]\nTypeError getaddrinfo() argument 1 must be string or None"
+    },
+    {
+      "case": "regex_lookbehind_capture",
+      "status": "baseline-failure",
+      "candidateError": "regex_lookbehind_capture output mismatch\n--- expected ---\n3 (1, 2) {'number': '3'}\nabc (1, 4) {'word': 'abc', 'literal': None}\nabc (1, 4) {'word': 'abc', 'literal': None}\nabc (0, 3) {'marked': None, 'plain': 'abc'}\n[{'marked': None, 'plain': 'abc'}, {'marked': None, 'plain': 'abc'}]\n--- actual ---\n3 (1, 2) {'number': '3'}\nabc (1, 4) {'literal': None, 'word': 'abc'}\nabc (1, 4) {'literal': None, 'word': 'abc'}\nabc (0, 3) {'plain': 'abc', 'marked': None}\n[{'plain': 'abc', 'marked': None}, {'plain': 'abc', 'marked': None}]",
+      "baselineError": "regex_lookbehind_capture output mismatch\n--- expected ---\n3 (1, 2) {'number': '3'}\nabc (1, 4) {'word': 'abc', 'literal': None}\nabc (1, 4) {'word': 'abc', 'literal': None}\nabc (0, 3) {'marked': None, 'plain': 'abc'}\n[{'marked': None, 'plain': 'abc'}, {'marked': None, 'plain': 'abc'}]\n--- actual ---\n3 (1, 2) {'number': '3'}\nabc (1, 4) {'literal': None, 'word': 'abc'}\nabc (1, 4) {'literal': None, 'word': 'abc'}\nabc (0, 3) {'plain': 'abc', 'marked': None}\n[{'plain': 'abc', 'marked': None}, {'plain': 'abc', 'marked': None}]"
+    },
+    {
+      "case": "socket_select_modules",
+      "status": "baseline-failure",
+      "candidateError": "socket_select_modules failed (1):\n2\n1\n8 7\n2\n1\nTrue\n1\n([], [], [])\n1\nTypeError\n2\nTrue True\n6\n80 http\nValueError\nTrue True True\nTrue True True\n::1\n127.0.0.1\nTrue True 4\nTrue True\nb'v6' 4 True\n4 4 4 b'6'\n('::1', '0')\n3\nb'udp' True\n2 b'xy' True\nb'p' b'p'\n1 b'q' b'q'\nb'close-write' b''\nTraceback (most recent call last):\n  File \"/home/shawn/mira-posix-stat-20261128/source/tests/fixtures/core/socket_select_modules.py\", line 102, in <module>\n    print(signal.SIGBREAK, 21 in signal.valid_signals())\n          ^^^^^^^^^^^^^^^\nAttributeError: module 'signal' has no attribute 'SIGBREAK'\n",
+      "baselineError": "socket_select_modules failed (1):\n2\n1\n8 7\n2\n1\nTrue\n1\n([], [], [])\n1\nTypeError\n2\nTrue True\n6\n80 http\nValueError\nTrue True True\nTrue True True\n::1\n127.0.0.1\nTrue True 4\nTrue True\nb'v6' 4 True\n4 4 4 b'6'\n('::1', '0')\n3\nb'udp' True\n2 b'xy' True\nb'p' b'p'\n1 b'q' b'q'\nb'close-write' b''\nTraceback (most recent call last):\n  File \"/home/shawn/mira-posix-stat-20261128/source/tests/fixtures/core/socket_select_modules.py\", line 102, in <module>\n    print(signal.SIGBREAK, 21 in signal.valid_signals())\n          ^^^^^^^^^^^^^^^\nAttributeError: module 'signal' has no attribute 'SIGBREAK'\n"
+    },
+    {
+      "case": "file_io_compat",
+      "status": "baseline-failure",
+      "candidateError": "file_io_compat output mismatch\n--- expected ---\nTrue w utf-8 strict None\nFalse True True False\n4\n15\nFalse\nTrue\nTrue False True\none\n\n5\none\n\n\n['two\\n', 'three']\none\ntwo\nthree\nfour\n3 3\none\nNone None\nb'one'\n2\nb'xy'\n3\nb'a\\r\\nb'\n'a\\r\\nb'\n['a\\n', 'b']\n2\nb'\\xe9?'\n2 233 ?\n2\n5\nok\n2\nb'A?'\niter one\n--- actual ---\nTrue w utf-8 strict None\nFalse True True False\n4\n13\nFalse\nTrue\nTrue False True\none\n\n4\none\n\n\n['two\\n', 'three']\none\ntwo\nthree\nfour\n3 3\none\nNone None\nb'one'\n2\nb'xy'\n3\nb'a\\r\\nb'\n'a\\r\\nb'\n['a\\n', 'b']\n2\nb'\\xe9?'\n2 233 ?\n2\n5\nok\n2\nb'A?'\niter one",
+      "baselineError": "file_io_compat output mismatch\n--- expected ---\nTrue w utf-8 strict None\nFalse True True False\n4\n15\nFalse\nTrue\nTrue False True\none\n\n5\none\n\n\n['two\\n', 'three']\none\ntwo\nthree\nfour\n3 3\none\nNone None\nb'one'\n2\nb'xy'\n3\nb'a\\r\\nb'\n'a\\r\\nb'\n['a\\n', 'b']\n2\nb'\\xe9?'\n2 233 ?\n2\n5\nok\n2\nb'A?'\niter one\n--- actual ---\nTrue w utf-8 strict None\nFalse True True False\n4\n13\nFalse\nTrue\nTrue False True\none\n\n4\none\n\n\n['two\\n', 'three']\none\ntwo\nthree\nfour\n3 3\none\nNone None\nb'one'\n2\nb'xy'\n3\nb'a\\r\\nb'\n'a\\r\\nb'\n['a\\n', 'b']\n2\nb'\\xe9?'\n2 233 ?\n2\n5\nok\n2\nb'A?'\niter one"
+    },
+    {
+      "case": "filesystem_io_edges",
+      "status": "baseline-failure",
+      "candidateError": "filesystem_io_edges output mismatch\n--- expected ---\nos-open-missing True True True True\nos-open-exclusive True True True True\nos-open-directory True True True True\nlseek-invalid-how True True True True\nclose-invalid True True True True\nread-invalid True True True True\nwrite-invalid True True True True\nlseek-invalid True True True True\ndup-invalid True True True True\nget-inherit-invalid True True True True\nset-inherit-invalid True True True True\nfstat-invalid True True True True\nfd-wrapper True True\nclosefd-false True\ncustom-opener-write True\ncustom-opener-call True True\nbuffer-newline True\nread-size-index True\nlseek-index True\nfstat-index True\ndup-index True True\ninherit-index True\nfd-overflow True\nunicode-stat True\nunicode-stat-no-follow True\nunicode-pathlib True True\n--- actual ---\nos-open-missing True True True True\nos-open-exclusive True True True True\nos-open-directory True True True True\nlseek-invalid-how True True True True\nclose-invalid True True True True\nread-invalid True True True True\nwrite-invalid True True True True\nlseek-invalid True True True True\ndup-invalid True True True True\nget-inherit-invalid True True True True\nset-inherit-invalid True True True True\nfstat-invalid True False True True\nfd-wrapper True True\nclosefd-false True\ncustom-opener-write True\ncustom-opener-call True True\nbuffer-newline True\nread-size-index True\nlseek-index True\nfstat-index True\ndup-index True True\ninherit-index True\nfd-overflow True\nunicode-stat True\nunicode-stat-no-follow True\nunicode-pathlib True True",
+      "baselineError": "filesystem_io_edges output mismatch\n--- expected ---\nos-open-missing True True True True\nos-open-exclusive True True True True\nos-open-directory True True True True\nlseek-invalid-how True True True True\nclose-invalid True True True True\nread-invalid True True True True\nwrite-invalid True True True True\nlseek-invalid True True True True\ndup-invalid True True True True\nget-inherit-invalid True True True True\nset-inherit-invalid True True True True\nfstat-invalid True True True True\nfd-wrapper True True\nclosefd-false True\ncustom-opener-write True\ncustom-opener-call True True\nbuffer-newline True\nread-size-index True\nlseek-index True\nfstat-index True\ndup-index True True\ninherit-index True\nfd-overflow True\nunicode-stat True\nunicode-stat-no-follow True\nunicode-pathlib True True\n--- actual ---\nos-open-missing True True True True\nos-open-exclusive True True True True\nos-open-directory True True True True\nlseek-invalid-how True True True True\nclose-invalid True True True True\nread-invalid True True True True\nwrite-invalid True True True True\nlseek-invalid True True True True\ndup-invalid True True True True\nget-inherit-invalid True True True True\nset-inherit-invalid True True True True\nfstat-invalid True False True True\nfd-wrapper True True\nclosefd-false True\ncustom-opener-write True\ncustom-opener-call True True\nbuffer-newline True\nread-size-index True\nlseek-index True\nfstat-index True\ndup-index True True\ninherit-index True\nfd-overflow True\nunicode-stat True\nunicode-stat-no-follow True\nunicode-pathlib True True"
+    },
+    {
+      "case": "threading_runtime_edges",
+      "status": "baseline-failure",
+      "candidateError": "threading_runtime_edges output mismatch\n--- expected ---\nthreading-source True\nmain True 1\nlifecycle-errors [('join-before', 'RuntimeError', 'cannot join thread before it is started'), ('join-current', 'RuntimeError', 'cannot join current thread')]\nlock True True False\nrlock True True\nevent False False\nevent-set True True\nsemaphore True False\nsemaphore-bound ValueError Semaphore released too many times\nbefore None None False\nrunning True True True True\ndaemon-running RuntimeError cannot set daemon status of active thread\nafter False True main [('worker', False)]\nstart-twice RuntimeError threads can only be started once\ncondition ['notify', True] False\nbarrier [0, 1] False\nhooks ['call'] ['call']\ncurrent-frames [(True, True, True)]\ncallable-thread-target ['called']\nshutdown-main\nshutdown-worker\n--- actual ---\nthreading-source False\nmain True 1\nlifecycle-errors [('join-before', 'RuntimeError', 'cannot join thread before it is started'), ('join-current', 'RuntimeError', 'cannot join current thread')]\nlock True True False\nrlock True True\nevent False False\nevent-set True True\nsemaphore True False\nsemaphore-bound ValueError Semaphore released too many times\nbefore None None False\nrunning True True True True\ndaemon-running RuntimeError cannot set daemon status of active thread\nafter False True main [('worker', False)]\nstart-twice RuntimeError threads can only be started once\ncondition ['notify', True] False\nbarrier [0, 1] False\nhooks ['call'] ['call']\ncurrent-frames [(True, True, True)]\ncallable-thread-target ['called']\nshutdown-main\nshutdown-worker",
+      "baselineError": "threading_runtime_edges output mismatch\n--- expected ---\nthreading-source True\nmain True 1\nlifecycle-errors [('join-before', 'RuntimeError', 'cannot join thread before it is started'), ('join-current', 'RuntimeError', 'cannot join current thread')]\nlock True True False\nrlock True True\nevent False False\nevent-set True True\nsemaphore True False\nsemaphore-bound ValueError Semaphore released too many times\nbefore None None False\nrunning True True True True\ndaemon-running RuntimeError cannot set daemon status of active thread\nafter False True main [('worker', False)]\nstart-twice RuntimeError threads can only be started once\ncondition ['notify', True] False\nbarrier [0, 1] False\nhooks ['call'] ['call']\ncurrent-frames [(True, True, True)]\ncallable-thread-target ['called']\nshutdown-main\nshutdown-worker\n--- actual ---\nthreading-source False\nmain True 1\nlifecycle-errors [('join-before', 'RuntimeError', 'cannot join thread before it is started'), ('join-current', 'RuntimeError', 'cannot join current thread')]\nlock True True False\nrlock True True\nevent False False\nevent-set True True\nsemaphore True False\nsemaphore-bound ValueError Semaphore released too many times\nbefore None None False\nrunning True True True True\ndaemon-running RuntimeError cannot set daemon status of active thread\nafter False True main [('worker', False)]\nstart-twice RuntimeError threads can only be started once\ncondition ['notify', True] False\nbarrier [0, 1] False\nhooks ['call'] ['call']\ncurrent-frames [(True, True, True)]\ncallable-thread-target ['called']\nshutdown-main\nshutdown-worker"
+    },
+    {
+      "case": "asyncio_runtime_edges",
+      "status": "baseline-failure",
+      "candidateError": "asyncio_runtime_edges failed (1):\nasyncio-source False\nloop _UnixSelectorEventLoop\ncustom-await 23\nyield ['a-start', 'b-start', 'a-end', 'b-end'] ['a', 'b']\ncancel-request True 1\ncancelled True True ('reason',)\nsuspended CORO_SUSPENDED True\ncancel-cleanup ['inner', 'outer'] 0\ncoro-created CORO_CREATED False True True coroutine_metadata\ncoro-result 7\ncoro-closed CORO_CLOSED True\nsocket b'PING'\nTraceback (most recent call last):\n  File \"/home/shawn/mira-posix-stat-20261128/source/tests/fixtures/core/asyncio_runtime_edges.py\", line 128, in <module>\n    asyncio.run(main())\n    ~~~~~~~~~~~^^^^^^^^\n  File \"/home/shawn/mira-posix-signals-20261128/baseline/.xlang/python/lib/python3.14/asyncio/runners.py\", line 204, in run\n        with Runner(debug=debug, loop_factory=loop_factory) as runner:\n        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n    ...<3 lines>...\n    def _cancel_all_tasks(loop):\n    ^^^^\n  File \"/home/shawn/mira-posix-signals-20261128/baseline/.xlang/python/lib/python3.14/asyncio/runners.py\", line 205, in run\n    return runner.run(main)\n           ~~~~~~~~~~^^^^^^\n  File \"/home/shawn/mira-posix-signals-20261128/baseline/.xlang/python/lib/python3.14/asyncio/runners.py\", line 128, in run\n    return self._loop.run_until_complete(task)\n           ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^\n  File \"/home/shawn/mira-posix-signals-20261128/baseline/.xlang/python/lib/python3.14/asyncio/base_events.py\", line 720, in run_until_complete\n    return future.result()\n           ~~~~~~~~~~~~~^^\n  File \"/home/shawn/mira-posix-stat-20261128/source/tests/fixtures/core/asyncio_runtime_edges.py\", line 106, in main\n    process = await asyncio.create_subprocess_exec(\n              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n    ...<5 lines>...\n    )\n    ^\n  File \"/home/shawn/mira-posix-signals-20261128/baseline/.xlang/python/lib/python3.14/asyncio/subprocess.py\", line 224, in create_subprocess_exec\n    transport, protocol = await loop.subprocess_exec(\n                          ^^^^^^^^^^^^^^^^^^^^^^^^^^^\n    ...<3 lines>...\n        stderr=stderr, **kwds)\n        ^^^^^^^^^^^^^^^^^^^^^^\n  File \"/home/shawn/mira-posix-signals-20261128/baseline/.xlang/python/lib/python3.14/asyncio/base_events.py\", line 1809, in subprocess_exec\n    transport = await self._make_subprocess_transport(\n                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n        protocol, popen_args, False, stdin, stdout, stderr,\n        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n        bufsize, **kwargs)\n        ^^^^^^^^^^^^^^^^^^\n  File \"/home/shawn/mira-posix-signals-20261128/baseline/.xlang/python/lib/python3.14/asyncio/unix_events.py\", line 203, in _make_subprocess_transport\n    transp = _UnixSubprocessTransport(self, protocol, args, shell,\n                                    stdin, stdout, stderr, bufsize,\n                                    waiter=waiter, extra=extra,\n                                    **kwargs)\n  File \"/home/shawn/mira-posix-signals-20261128/baseline/.xlang/python/lib/python3.14/asyncio/base_subprocess.py\", line 39, in __init__\n    self._start(args=args, shell=shell, stdin=stdin, stdout=stdout,\n    ~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n                stderr=stderr, bufsize=bufsize, **kwargs)\n                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/home/shawn/mira-posix-signals-20261128/baseline/.xlang/python/lib/python3.14/asyncio/unix_events.py\", line 858, in _start\n    self._proc = subprocess.Popen(\n                 ~~~~~~~~~~~~~~~~^\n        args, shell=shell, stdin=stdin, stdout=stdout, stderr=stderr,\n        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n        universal_newlines=False, bufsize=bufsize, **kwargs)\n        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/home/shawn/mira-posix-signals-20261128/baseline/.xlang/python/lib/python3.14/subprocess.py\", line 1039, in __init__\n    self._execute_child(args, executable, preexec_fn, close_fds,\n    ~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n                        pass_fds, cwd, env,\n                        ^^^^^^^^^^^^^^^^^^^\n    ...<5 lines>...\n                        gid, gids, uid, umask,\n                        ^^^^^^^^^^^^^^^^^^^^^^\n                        start_new_session, process_group)\n                        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/home/shawn/mira-posix-signals-20261128/baseline/.xlang/python/lib/python3.14/subprocess.py\", line 1990, in _execute_child\n    raise child_exception_type(errno_num, err_msg, err_filename)\nFileNotFoundError: (2, 'No such file or directory')\n",
+      "baselineError": "asyncio_runtime_edges failed (1):\nasyncio-source False\nloop _UnixSelectorEventLoop\ncustom-await 23\nyield ['a-start', 'b-start', 'a-end', 'b-end'] ['a', 'b']\ncancel-request True 1\ncancelled True True ('reason',)\nsuspended CORO_SUSPENDED True\ncancel-cleanup ['inner', 'outer'] 0\ncoro-created CORO_CREATED False True True coroutine_metadata\ncoro-result 7\ncoro-closed CORO_CLOSED True\nsocket b'PING'\nTraceback (most recent call last):\n  File \"/home/shawn/mira-posix-stat-20261128/source/tests/fixtures/core/asyncio_runtime_edges.py\", line 128, in <module>\n    asyncio.run(main())\n    ~~~~~~~~~~~^^^^^^^^\n  File \"/home/shawn/mira-posix-signals-20261128/baseline/.xlang/python/lib/python3.14/asyncio/runners.py\", line 204, in run\n        with Runner(debug=debug, loop_factory=loop_factory) as runner:\n        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n    ...<3 lines>...\n    def _cancel_all_tasks(loop):\n    ^^^^\n  File \"/home/shawn/mira-posix-signals-20261128/baseline/.xlang/python/lib/python3.14/asyncio/runners.py\", line 205, in run\n    return runner.run(main)\n           ~~~~~~~~~~^^^^^^\n  File \"/home/shawn/mira-posix-signals-20261128/baseline/.xlang/python/lib/python3.14/asyncio/runners.py\", line 128, in run\n    return self._loop.run_until_complete(task)\n           ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^\n  File \"/home/shawn/mira-posix-signals-20261128/baseline/.xlang/python/lib/python3.14/asyncio/base_events.py\", line 720, in run_until_complete\n    return future.result()\n           ~~~~~~~~~~~~~^^\n  File \"/home/shawn/mira-posix-stat-20261128/source/tests/fixtures/core/asyncio_runtime_edges.py\", line 106, in main\n    process = await asyncio.create_subprocess_exec(\n              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n    ...<5 lines>...\n    )\n    ^\n  File \"/home/shawn/mira-posix-signals-20261128/baseline/.xlang/python/lib/python3.14/asyncio/subprocess.py\", line 224, in create_subprocess_exec\n    transport, protocol = await loop.subprocess_exec(\n                          ^^^^^^^^^^^^^^^^^^^^^^^^^^^\n    ...<3 lines>...\n        stderr=stderr, **kwds)\n        ^^^^^^^^^^^^^^^^^^^^^^\n  File \"/home/shawn/mira-posix-signals-20261128/baseline/.xlang/python/lib/python3.14/asyncio/base_events.py\", line 1809, in subprocess_exec\n    transport = await self._make_subprocess_transport(\n                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n        protocol, popen_args, False, stdin, stdout, stderr,\n        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n        bufsize, **kwargs)\n        ^^^^^^^^^^^^^^^^^^\n  File \"/home/shawn/mira-posix-signals-20261128/baseline/.xlang/python/lib/python3.14/asyncio/unix_events.py\", line 203, in _make_subprocess_transport\n    transp = _UnixSubprocessTransport(self, protocol, args, shell,\n                                    stdin, stdout, stderr, bufsize,\n                                    waiter=waiter, extra=extra,\n                                    **kwargs)\n  File \"/home/shawn/mira-posix-signals-20261128/baseline/.xlang/python/lib/python3.14/asyncio/base_subprocess.py\", line 39, in __init__\n    self._start(args=args, shell=shell, stdin=stdin, stdout=stdout,\n    ~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n                stderr=stderr, bufsize=bufsize, **kwargs)\n                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/home/shawn/mira-posix-signals-20261128/baseline/.xlang/python/lib/python3.14/asyncio/unix_events.py\", line 858, in _start\n    self._proc = subprocess.Popen(\n                 ~~~~~~~~~~~~~~~~^\n        args, shell=shell, stdin=stdin, stdout=stdout, stderr=stderr,\n        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n        universal_newlines=False, bufsize=bufsize, **kwargs)\n        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/home/shawn/mira-posix-signals-20261128/baseline/.xlang/python/lib/python3.14/subprocess.py\", line 1039, in __init__\n    self._execute_child(args, executable, preexec_fn, close_fds,\n    ~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n                        pass_fds, cwd, env,\n                        ^^^^^^^^^^^^^^^^^^^\n    ...<5 lines>...\n                        gid, gids, uid, umask,\n                        ^^^^^^^^^^^^^^^^^^^^^^\n                        start_new_session, process_group)\n                        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/home/shawn/mira-posix-signals-20261128/baseline/.xlang/python/lib/python3.14/subprocess.py\", line 1990, in _execute_child\n    raise child_exception_type(errno_num, err_msg, err_filename)\nFileNotFoundError: (2, 'No such file or directory')\n"
+    }
+  ],
+  "newRegressions": [],
+  "completeGoldenSuitePassed": false,
+  "relativeCorrectnessPassed": true,
+  "results": [
+    {
+      "case": "io_file_metadata_spooling",
+      "status": "passed"
+    },
+    {
+      "case": "sorted_key_scoped_entry",
+      "status": "passed"
+    },
+    {
+      "case": "sorted_key_iteration_owner",
+      "status": "passed"
+    },
+    {
+      "case": "sorted_key_nested_handled_context",
+      "status": "passed"
+    },
+    {
+      "case": "ordinary_canonical_slot_constructor",
+      "status": "passed"
+    },
+    {
+      "case": "call_module_global_binding",
+      "status": "passed"
+    },
+    {
+      "case": "sorted_exact_integer_keys",
+      "status": "passed"
+    },
+    {
+      "case": "native_str_utf8_encode",
+      "status": "passed"
+    },
+    {
+      "case": "synchronous_class_argument_lifetime",
+      "status": "passed"
+    },
+    {
+      "case": "nested_profile_setting",
+      "status": "passed"
+    },
+    {
+      "case": "nested_trace_setting",
+      "status": "passed"
+    },
+    {
+      "case": "sys_monitoring_all_events",
+      "status": "passed"
+    },
+    {
+      "case": "frame_f_code_cache",
+      "status": "passed"
+    },
+    {
+      "case": "coverage_tracer_native",
+      "status": "passed"
+    },
+    {
+      "case": "trace_disable_local_events",
+      "status": "passed"
+    },
+    {
+      "case": "class_namespace_lifetime",
+      "status": "passed"
+    },
+    {
+      "case": "class_body_for_loop_namespace",
+      "status": "passed"
+    },
+    {
+      "case": "class_future_annotations_live_mapping",
+      "status": "passed"
+    },
+    {
+      "case": "generic_alias_callable",
+      "status": "passed"
+    },
+    {
+      "case": "class_method_annotation_capture",
+      "status": "passed"
+    },
+    {
+      "case": "explicit_slot_descriptor_fallback",
+      "status": "passed"
+    },
+    {
+      "case": "slot_descriptor_owner",
+      "status": "passed"
+    },
+    {
+      "case": "dict_get_exception_preservation",
+      "status": "passed"
+    },
+    {
+      "case": "call_method_dict_cache_touch",
+      "status": "passed"
+    },
+    {
+      "case": "inherited_call_ex_constructor",
+      "status": "passed"
+    },
+    {
+      "case": "call_ex_cross_activation_constructor",
+      "status": "passed"
+    },
+    {
+      "case": "sqlite_statement_cache",
+      "status": "passed"
+    },
+    {
+      "case": "native_bound_zero_args",
+      "status": "passed"
+    },
+    {
+      "case": "hash_exception_preservation",
+      "status": "passed"
+    },
+    {
+      "case": "identity_last_use",
+      "status": "passed"
+    },
+    {
+      "case": "sqlite_cursor_completion",
+      "status": "passed"
+    },
+    {
+      "case": "sqlite_native_aggregate",
+      "status": "passed"
+    },
+    {
+      "case": "canonical_slot_reads",
+      "status": "passed"
+    },
+    {
+      "case": "vm_captured_lookup",
+      "status": "passed"
+    },
+    {
+      "case": "native_captured_lookup",
+      "status": "passed"
+    },
+    {
+      "case": "immutable_key_hash",
+      "status": "passed"
+    },
+    {
+      "case": "dict_missing_special_lookup",
+      "status": "passed"
+    },
+    {
+      "case": "native_trivial_callback",
+      "status": "passed"
+    },
+    {
+      "case": "global_delete_temporaries",
+      "status": "passed"
+    },
+    {
+      "case": "minmax_streaming",
+      "status": "passed"
+    },
+    {
+      "case": "heapq_rich_compare_cache",
+      "status": "passed"
+    },
+    {
+      "case": "native_callback_slot_compare",
+      "status": "passed"
+    },
+    {
+      "case": "native_callback_frame_cache_reuse",
+      "status": "passed"
+    },
+    {
+      "case": "call_ex_dict_subclass_kwargs",
+      "status": "passed"
+    },
+    {
+      "case": "getitem_int_attr_inline",
+      "status": "passed"
+    },
+    {
+      "case": "call_ex_single_star_varargs_binding",
+      "status": "passed"
+    },
+    {
+      "case": "inherited_subscript_cache",
+      "status": "passed"
+    },
+    {
+      "case": "dict_intrinsic_write_index",
+      "status": "passed"
+    },
+    {
+      "case": "eval_live_namespaces",
+      "status": "passed"
+    },
+    {
+      "case": "pyexpat_namespace_incremental",
+      "status": "passed"
+    },
+    {
+      "case": "bigint_add_compare_operand_views",
+      "status": "passed"
+    },
+    {
+      "case": "bigint_division_working_buffers",
+      "status": "passed"
+    },
+    {
+      "case": "int_bytes_small_fastpaths",
+      "status": "passed"
+    },
+    {
+      "case": "scalar_loop",
+      "status": "passed"
+    },
+    {
+      "case": "functions",
+      "status": "passed"
+    },
+    {
+      "case": "module_getattr_call",
+      "status": "passed"
+    },
+    {
+      "case": "nested_function_no_closure",
+      "status": "passed"
+    },
+    {
+      "case": "if_else",
+      "status": "passed"
+    },
+    {
+      "case": "syntax_logical_lines",
+      "status": "passed"
+    },
+    {
+      "case": "docstring_suite_execution",
+      "status": "passed"
+    },
+    {
+      "case": "runtime_specialization_semantics",
+      "status": "passed"
+    },
+    {
+      "case": "bytearray_inplace_add",
+      "status": "passed"
+    },
+    {
+      "case": "subclass_cached_mro",
+      "status": "passed"
+    },
+    {
+      "case": "vm_cache_materialization",
+      "status": "passed"
+    },
+    {
+      "case": "richards_boolean_method_inline",
+      "status": "passed"
+    },
+    {
+      "case": "constant_return_method_args",
+      "status": "passed"
+    },
+    {
+      "case": "runtime_protocol_fastcheck",
+      "status": "passed"
+    },
+    {
+      "case": "primitive_typecheck_dispatch",
+      "status": "passed"
+    },
+    {
+      "case": "isinstance_builtin_mro_fastpath",
+      "status": "passed"
+    },
+    {
+      "case": "saved_frame_recursion_limit",
+      "status": "passed"
+    },
+    {
+      "case": "call_argument_last_use_transfer",
+      "status": "passed"
+    },
+    {
+      "case": "getitem_python_method_dispatch",
+      "status": "passed"
+    },
+    {
+      "case": "method_forwarding_semantics",
+      "status": "passed"
+    },
+    {
+      "case": "print_stringio_dispatch",
+      "status": "passed"
+    },
+    {
+      "case": "syntax_simple_suites",
+      "status": "passed"
+    },
+    {
+      "case": "statement_syntax",
+      "status": "passed"
+    },
+    {
+      "case": "module_statement_partials",
+      "status": "passed"
+    },
+    {
+      "case": "structural_pattern_matching",
+      "status": "passed"
+    },
+    {
+      "case": "expression_operators",
+      "status": "passed"
+    },
+    {
+      "case": "modulo_type_error",
+      "status": "passed"
+    },
+    {
+      "case": "chained_comparisons",
+      "status": "passed"
+    },
+    {
+      "case": "function_class_syntax",
+      "status": "passed"
+    },
+    {
+      "case": "future_annotations",
+      "status": "passed"
+    },
+    {
+      "case": "future_class_conditional_annotations",
+      "status": "passed"
+    },
+    {
+      "case": "function_metadata",
+      "status": "passed"
+    },
+    {
+      "case": "function_kwdefaults_live",
+      "status": "passed"
+    },
+    {
+      "case": "function_code_replacement",
+      "status": "passed"
+    },
+    {
+      "case": "function_annotation_getattr",
+      "status": "passed"
+    },
+    {
+      "case": "annotation_fake_globals",
+      "status": "passed"
+    },
+    {
+      "case": "annotation_lambda_ast",
+      "status": "passed"
+    },
+    {
+      "case": "deferred_annotation_closure",
+      "status": "passed"
+    },
+    {
+      "case": "object_type_model",
+      "status": "passed"
+    },
+    {
+      "case": "type_self_metaclass_repr",
+      "status": "passed"
+    },
+    {
+      "case": "object_attribute_hooks",
+      "status": "passed"
+    },
+    {
+      "case": "inherited_getattr_slots",
+      "status": "passed"
+    },
+    {
+      "case": "inherited_eq_ne",
+      "status": "passed"
+    },
+    {
+      "case": "getattr_nondata_descriptor_precedence",
+      "status": "passed"
+    },
+    {
+      "case": "prepared_namespace_transform",
+      "status": "passed"
+    },
+    {
+      "case": "private_slots_mangling",
+      "status": "passed"
+    },
+    {
+      "case": "private_generator_name_mangling",
+      "status": "passed"
+    },
+    {
+      "case": "subprocess_inherits_chdir",
+      "status": "baseline-failure",
+      "candidateError": "subprocess_inherits_chdir output mismatch\n--- expected ---\nTrue\nTrue\n--- actual ---\nFalse\nTrue",
+      "baselineError": "subprocess_inherits_chdir output mismatch\n--- expected ---\nTrue\nTrue\n--- actual ---\nFalse\nTrue"
+    },
+    {
+      "case": "descriptor_protocol",
+      "status": "passed"
+    },
+    {
+      "case": "special_truth_descriptor",
+      "status": "passed"
+    },
+    {
+      "case": "instance_stored_descriptor_value",
+      "status": "passed"
+    },
+    {
+      "case": "instance_dict_assignment",
+      "status": "passed"
+    },
+    {
+      "case": "instance_dict_contains_dispatch",
+      "status": "passed"
+    },
+    {
+      "case": "dict_get_missing_semantics",
+      "status": "passed"
+    },
+    {
+      "case": "dynamic_builtins_lookup",
+      "status": "passed"
+    },
+    {
+      "case": "custom_getattribute_descriptor",
+      "status": "passed"
+    },
+    {
+      "case": "load_attr_cache_precedence",
+      "status": "passed"
+    },
+    {
+      "case": "multiple_inheritance_attribute_storage",
+      "status": "passed"
+    },
+    {
+      "case": "default_object_repr",
+      "status": "passed"
+    },
+    {
+      "case": "code_traceback_model",
+      "status": "passed"
+    },
+    {
+      "case": "mro_model",
+      "status": "passed"
+    },
+    {
+      "case": "public_mro_tuple_identity",
+      "status": "passed"
+    },
+    {
+      "case": "tuple_compare_scalar_fastpath",
+      "status": "passed"
+    },
+    {
+      "case": "object_hash_identity_fastpath",
+      "status": "passed"
+    },
+    {
+      "case": "property_descriptor",
+      "status": "passed"
+    },
+    {
+      "case": "property_callable_getter",
+      "status": "passed"
+    },
+    {
+      "case": "inline_method_descriptor_fallback",
+      "status": "passed"
+    },
+    {
+      "case": "cached_property_inline_method_fallback",
+      "status": "passed"
+    },
+    {
+      "case": "lambda_eager_comprehension_capture",
+      "status": "passed"
+    },
+    {
+      "case": "python_new_vm_continuation",
+      "status": "passed"
+    },
+    {
+      "case": "python_new_completion_finalizer",
+      "status": "passed"
+    },
+    {
+      "case": "super_live_receiver",
+      "status": "passed"
+    },
+    {
+      "case": "super_method_call_dispatch",
+      "status": "passed"
+    },
+    {
+      "case": "partialmethod_init_keywords",
+      "status": "passed"
+    },
+    {
+      "case": "chained_object_methods",
+      "status": "passed"
+    },
+    {
+      "case": "builtin_alias",
+      "status": "passed"
+    },
+    {
+      "case": "builtin_function_batch",
+      "status": "passed"
+    },
+    {
+      "case": "dynamic_execution_builtins",
+      "status": "passed"
+    },
+    {
+      "case": "globals_locals_identity",
+      "status": "passed"
+    },
+    {
+      "case": "abc_runtime",
+      "status": "baseline-failure",
+      "candidateError": "abc_runtime output mismatch\n--- expected ---\nTrue\nabstract-pair True\nproperty-clone 3 True\npure-abc PureConcrete True\nregistry True True\nclass-keywords True\n--- actual ---\nFalse\nabstract-pair True\nproperty-clone 3 True\npure-abc PureConcrete True\nregistry True True\nclass-keywords True",
+      "baselineError": "abc_runtime output mismatch\n--- expected ---\nTrue\nabstract-pair True\nproperty-clone 3 True\npure-abc PureConcrete True\nregistry True True\nclass-keywords True\n--- actual ---\nFalse\nabstract-pair True\nproperty-clone 3 True\npure-abc PureConcrete True\nregistry True True\nclass-keywords True"
+    },
+    {
+      "case": "native_module_function_binding",
+      "status": "passed"
+    },
+    {
+      "case": "try_loop_exception_scope",
+      "status": "passed"
+    },
+    {
+      "case": "math_combinatorics",
+      "status": "passed"
+    },
+    {
+      "case": "math_factorial_owned_limbs",
+      "status": "passed"
+    },
+    {
+      "case": "csv_reader_dialect_keyword",
+      "status": "passed"
+    },
+    {
+      "case": "array_w_unicode",
+      "status": "passed"
+    },
+    {
+      "case": "native_array_shared_buffer",
+      "status": "passed"
+    },
+    {
+      "case": "subscription_dispatch",
+      "status": "passed"
+    },
+    {
+      "case": "regex_lookbehind_anchor_alternative",
+      "status": "passed"
+    },
+    {
+      "case": "ssl_timed_socket",
+      "status": "passed"
+    },
+    {
+      "case": "value_alias_assignment",
+      "status": "passed"
+    },
+    {
+      "case": "ctypes_structure_layout",
+      "status": "passed"
+    },
+    {
+      "case": "ctypes_pointer_return",
+      "status": "baseline-failure",
+      "candidateError": "ctypes_pointer_return output mismatch\n--- expected ---\nlocal True 42 42\nnull False\nnull-error NULL pointer access\nnative LP_c_wchar True 1 True\nuntyped-null True\nuntyped-buffer True True\ntyped-null rejected\n--- actual ---\nlocal True 42 42\nnull False\nnull-error NULL pointer access",
+      "baselineError": "ctypes_pointer_return output mismatch\n--- expected ---\nlocal True 42 42\nnull False\nnull-error NULL pointer access\nnative LP_c_wchar True 1 True\nuntyped-null True\nuntyped-buffer True True\ntyped-null rejected\n--- actual ---\nlocal True 42 42\nnull False\nnull-error NULL pointer access"
+    },
+    {
+      "case": "ctypes_cast_errcheck_array",
+      "status": "baseline-failure",
+      "candidateError": "ctypes_cast_errcheck_array output mismatch\n--- expected ---\ncast True 42\narray 1 b'serverAuth'\nerrcheck-original True\nerrcheck-replace ('checked', True, 1)\n--- actual ---\ncast True 42\narray 1 b'serverAuth'",
+      "baselineError": "ctypes_cast_errcheck_array output mismatch\n--- expected ---\ncast True 42\narray 1 b'serverAuth'\nerrcheck-original True\nerrcheck-replace ('checked', True, 1)\n--- actual ---\ncast True 42\narray 1 b'serverAuth'"
+    },
+    {
+      "case": "itertools_zip_longest_shared",
+      "status": "passed"
+    },
+    {
+      "case": "minmax_custom_key",
+      "status": "passed"
+    },
+    {
+      "case": "iterator_protocol",
+      "status": "passed"
+    },
+    {
+      "case": "builtin_iterator_identity",
+      "status": "passed"
+    },
+    {
+      "case": "ast_recursive_visitor",
+      "status": "passed"
+    },
+    {
+      "case": "ast_match_patterns",
+      "status": "baseline-failure",
+      "candidateError": "ast_match_patterns failed (-11):\n",
+      "baselineError": "ast_match_patterns failed (-11):\n"
+    },
+    {
+      "case": "ast_while_live_local",
+      "status": "passed"
+    },
+    {
+      "case": "ast_traceback_multiline",
+      "status": "passed"
+    },
+    {
+      "case": "vm_borrowed_local_overwrite",
+      "status": "passed"
+    },
+    {
+      "case": "match_protocol_semantics",
+      "status": "baseline-failure",
+      "candidateError": "match_protocol_semantics failed (-11):\n",
+      "baselineError": "match_protocol_semantics failed (-11):\n"
+    },
+    {
+      "case": "tuples",
+      "status": "passed"
+    },
+    {
+      "case": "tuple_methods",
+      "status": "passed"
+    },
+    {
+      "case": "dict_views",
+      "status": "passed"
+    },
+    {
+      "case": "dict_iterator_ownership",
+      "status": "passed"
+    },
+    {
+      "case": "container_dynamic_repr",
+      "status": "passed"
+    },
+    {
+      "case": "slices",
+      "status": "passed"
+    },
+    {
+      "case": "slots_model",
+      "status": "passed"
+    },
+    {
+      "case": "raw_strings",
+      "status": "passed"
+    },
+    {
+      "case": "string_compat",
+      "status": "passed"
+    },
+    {
+      "case": "binary_buffers",
+      "status": "passed"
+    },
+    {
+      "case": "bytes_decode_descriptor",
+      "status": "passed"
+    },
+    {
+      "case": "bytes_percent_width",
+      "status": "passed"
+    },
+    {
+      "case": "bytes_translate_delete",
+      "status": "passed"
+    },
+    {
+      "case": "bytes_isascii",
+      "status": "passed"
+    },
+    {
+      "case": "percent_mapping_protocol",
+      "status": "passed"
+    },
+    {
+      "case": "format_repr_runtime",
+      "status": "passed"
+    },
+    {
+      "case": "str_subclass_add",
+      "status": "passed"
+    },
+    {
+      "case": "str_subclass_percent",
+      "status": "passed"
+    },
+    {
+      "case": "str_subclass_comparison",
+      "status": "passed"
+    },
+    {
+      "case": "int_subclass_bitwise",
+      "status": "passed"
+    },
+    {
+      "case": "module_class_constructor_frame_growth",
+      "status": "passed"
+    },
+    {
+      "case": "builtin_types_edges",
+      "status": "passed"
+    },
+    {
+      "case": "builtin_literal_namespace",
+      "status": "passed"
+    },
+    {
+      "case": "builtin_subclass_init",
+      "status": "passed"
+    },
+    {
+      "case": "branch_join_instruction_fusion",
+      "status": "passed"
+    },
+    {
+      "case": "descriptor_noncallable",
+      "status": "passed"
+    },
+    {
+      "case": "frozenset_type_methods",
+      "status": "passed"
+    },
+    {
+      "case": "set_subclass_protocol",
+      "status": "passed"
+    },
+    {
+      "case": "set_identity_before_equality",
+      "status": "passed"
+    },
+    {
+      "case": "dict_custom_hash_equality",
+      "status": "passed"
+    },
+    {
+      "case": "metaclass_binary_operator",
+      "status": "passed"
+    },
+    {
+      "case": "metaclass_dynamic_keyword_expansion",
+      "status": "passed"
+    },
+    {
+      "case": "new_class_attribute",
+      "status": "passed"
+    },
+    {
+      "case": "generic_union_substitution",
+      "status": "passed"
+    },
+    {
+      "case": "optional_union_none_type",
+      "status": "passed"
+    },
+    {
+      "case": "typing_literal_union",
+      "status": "passed"
+    },
+    {
+      "case": "generic_class_parameters",
+      "status": "passed"
+    },
+    {
+      "case": "module_subclass_descriptor",
+      "status": "passed"
+    },
+    {
+      "case": "dict_init_mappingproxy",
+      "status": "passed"
+    },
+    {
+      "case": "ast_runtime_parser",
+      "status": "passed"
+    },
+    {
+      "case": "ast_call_arguments",
+      "status": "passed"
+    },
+    {
+      "case": "compile_source_identity",
+      "status": "passed"
+    },
+    {
+      "case": "ast_constructor_defaults",
+      "status": "passed"
+    },
+    {
+      "case": "compile_ast_module",
+      "status": "passed"
+    },
+    {
+      "case": "annotation_string_format",
+      "status": "passed"
+    },
+    {
+      "case": "fstring_not_equal",
+      "status": "passed"
+    },
+    {
+      "case": "match_nested_as",
+      "status": "passed"
+    },
+    {
+      "case": "match_soft_keyword_annotation",
+      "status": "passed"
+    },
+    {
+      "case": "starred_expressions",
+      "status": "passed"
+    },
+    {
+      "case": "starred_protocol_iterables",
+      "status": "passed"
+    },
+    {
+      "case": "dict_set_comprehensions",
+      "status": "passed"
+    },
+    {
+      "case": "nested_comprehensions",
+      "status": "passed"
+    },
+    {
+      "case": "generator_expressions",
+      "status": "passed"
+    },
+    {
+      "case": "comprehension_multiple_filters",
+      "status": "passed"
+    },
+    {
+      "case": "walrus_operator",
+      "status": "passed"
+    },
+    {
+      "case": "named_expression_call_trailing_comma",
+      "status": "passed"
+    },
+    {
+      "case": "unpacking",
+      "status": "passed"
+    },
+    {
+      "case": "annotated_assignment",
+      "status": "passed"
+    },
+    {
+      "case": "augmented_assignment",
+      "status": "passed"
+    },
+    {
+      "case": "assigned_binary_special_method",
+      "status": "passed"
+    },
+    {
+      "case": "lists_for",
+      "status": "passed"
+    },
+    {
+      "case": "sequences_index",
+      "status": "passed"
+    },
+    {
+      "case": "sequence_contains_method",
+      "status": "passed"
+    },
+    {
+      "case": "dict_set",
+      "status": "passed"
+    },
+    {
+      "case": "recursive_generator_closure",
+      "status": "passed"
+    },
+    {
+      "case": "nested_generator_comprehension_capture",
+      "status": "passed"
+    },
+    {
+      "case": "yield_from_protocol",
+      "status": "passed"
+    },
+    {
+      "case": "yield_from_deep_trampoline",
+      "status": "passed"
+    },
+    {
+      "case": "yield_from_custom_throw_close",
+      "status": "passed"
+    },
+    {
+      "case": "oserror_subclass_errno",
+      "status": "baseline-failure",
+      "candidateError": "oserror_subclass_errno output mismatch\n--- expected ---\n2 FileNotFoundError 2 probe\n3 ProcessLookupError 3 probe\n4 InterruptedError 4 probe\n11 BlockingIOError 11 probe\n13 PermissionError 13 probe\n17 FileExistsError 17 probe\n32 BrokenPipeError 32 probe\n10035 BlockingIOError 10035 probe\n10053 ConnectionAbortedError 10053 probe\n10054 ConnectionResetError 10054 probe\n10060 TimeoutError 10060 probe\n10061 ConnectionRefusedError 10061 probe\n--- actual ---\n2 FileNotFoundError 2 probe\n3 ProcessLookupError 3 probe\n4 InterruptedError 4 probe\n11 BlockingIOError 11 probe\n13 PermissionError 13 probe\n17 FileExistsError 17 probe\n32 BrokenPipeError 32 probe\n10035 OSError 10035 probe\n10053 OSError 10053 probe\n10054 OSError 10054 probe\n10060 TimeoutError 10060 probe\n10061 OSError 10061 probe",
+      "baselineError": "oserror_subclass_errno output mismatch\n--- expected ---\n2 FileNotFoundError 2 probe\n3 ProcessLookupError 3 probe\n4 InterruptedError 4 probe\n11 BlockingIOError 11 probe\n13 PermissionError 13 probe\n17 FileExistsError 17 probe\n32 BrokenPipeError 32 probe\n10035 BlockingIOError 10035 probe\n10053 ConnectionAbortedError 10053 probe\n10054 ConnectionResetError 10054 probe\n10060 TimeoutError 10060 probe\n10061 ConnectionRefusedError 10061 probe\n--- actual ---\n2 FileNotFoundError 2 probe\n3 ProcessLookupError 3 probe\n4 InterruptedError 4 probe\n11 BlockingIOError 11 probe\n13 PermissionError 13 probe\n17 FileExistsError 17 probe\n32 BrokenPipeError 32 probe\n10035 OSError 10035 probe\n10053 OSError 10053 probe\n10054 OSError 10054 probe\n10060 TimeoutError 10060 probe\n10061 OSError 10061 probe"
+    },
+    {
+      "case": "closure_in_raise",
+      "status": "passed"
+    },
+    {
+      "case": "str_join_generator",
+      "status": "passed"
+    },
+    {
+      "case": "re_sub_callable_none",
+      "status": "passed"
+    },
+    {
+      "case": "re_escaped_punctuation",
+      "status": "passed"
+    },
+    {
+      "case": "raw_blocks",
+      "status": "passed"
+    },
+    {
+      "case": "native_import",
+      "status": "passed"
+    },
+    {
+      "case": "sha2_complete",
+      "status": "passed"
+    },
+    {
+      "case": "json_module",
+      "status": "passed"
+    },
+    {
+      "case": "json_threaded_decoder",
+      "status": "passed"
+    },
+    {
+      "case": "math_module",
+      "status": "passed"
+    },
+    {
+      "case": "math_trunc",
+      "status": "passed"
+    },
+    {
+      "case": "time_module",
+      "status": "passed"
+    },
+    {
+      "case": "native_sys_time_audit",
+      "status": "passed"
+    },
+    {
+      "case": "os_process_windows",
+      "status": "baseline-failure",
+      "candidateError": "os_process_windows failed (1):\nos-process-source False\nTraceback (most recent call last):\n  File \"/home/shawn/mira-posix-stat-20261128/source/tests/fixtures/core/os_process_windows.py\", line 10, in <module>\n    os.P_WAIT,\n    ^^^^^^^^^\nAttributeError: module 'os' has no attribute 'P_WAIT'\n",
+      "baselineError": "os_process_windows failed (1):\nos-process-source False\nTraceback (most recent call last):\n  File \"/home/shawn/mira-posix-stat-20261128/source/tests/fixtures/core/os_process_windows.py\", line 10, in <module>\n    os.P_WAIT,\n    ^^^^^^^^^\nAttributeError: module 'os' has no attribute 'P_WAIT'\n"
+    },
+    {
+      "case": "atexit_module",
+      "status": "passed"
+    },
+    {
+      "case": "io_os_modules",
+      "status": "passed"
+    },
+    {
+      "case": "io_module_streams",
+      "status": "passed"
+    },
+    {
+      "case": "imp_stat_modules",
+      "status": "passed"
+    },
+    {
+      "case": "collections_queue_modules",
+      "status": "passed"
+    },
+    {
+      "case": "simple_queue_threadpool",
+      "status": "passed"
+    },
+    {
+      "case": "types_module",
+      "status": "passed"
+    },
+    {
+      "case": "traceback_module",
+      "status": "passed"
+    },
+    {
+      "case": "linecache_module",
+      "status": "passed"
+    },
+    {
+      "case": "runpy_module",
+      "status": "passed"
+    },
+    {
+      "case": "call_ex_varargs_star_fastpath",
+      "status": "passed"
+    },
+    {
+      "case": "call_ex_varargs_keyword_defaults",
+      "status": "passed"
+    },
+    {
+      "case": "call_varargs_kwargs_empty_fastpath",
+      "status": "passed"
+    },
+    {
+      "case": "call_default_positional_frame_fastpath",
+      "status": "passed"
+    },
+    {
+      "case": "call_keyword_second_param_fastpath",
+      "status": "passed"
+    },
+    {
+      "case": "callex_function_target_cache",
+      "status": "passed"
+    },
+    {
+      "case": "call_ex_constructor_cache",
+      "status": "passed"
+    },
+    {
+      "case": "pickle_module",
+      "status": "passed"
+    },
+    {
+      "case": "marshal_module",
+      "status": "passed"
+    },
+    {
+      "case": "importlib_spec_package",
+      "status": "passed"
+    },
+    {
+      "case": "importlib_spec_loader_keywords",
+      "status": "passed"
+    },
+    {
+      "case": "importlib_module",
+      "status": "passed"
+    },
+    {
+      "case": "importlib_raw_magic_number",
+      "status": "passed"
+    },
+    {
+      "case": "import_cached_child_export",
+      "status": "passed"
+    },
+    {
+      "case": "missing_module_exception",
+      "status": "passed"
+    },
+    {
+      "case": "compile_ast_source_locations",
+      "status": "passed"
+    },
+    {
+      "case": "compile_ast_decorators",
+      "status": "passed"
+    },
+    {
+      "case": "compile_ast_class_annotations",
+      "status": "passed"
+    },
+    {
+      "case": "compile_ast_with",
+      "status": "passed"
+    },
+    {
+      "case": "compile_ast_unpack",
+      "status": "passed"
+    },
+    {
+      "case": "compile_ast_scope",
+      "status": "passed"
+    },
+    {
+      "case": "compile_ast_delete",
+      "status": "passed"
+    },
+    {
+      "case": "compile_ast_try",
+      "status": "passed"
+    },
+    {
+      "case": "compile_ast_yield",
+      "status": "passed"
+    },
+    {
+      "case": "compile_ast_while",
+      "status": "passed"
+    },
+    {
+      "case": "compile_ast_slice",
+      "status": "passed"
+    },
+    {
+      "case": "compile_ast_list_comprehension",
+      "status": "passed"
+    },
+    {
+      "case": "compile_ast_for",
+      "status": "passed"
+    },
+    {
+      "case": "compile_ast_lambda_generator",
+      "status": "passed"
+    },
+    {
+      "case": "compile_ast_ellipsis",
+      "status": "passed"
+    },
+    {
+      "case": "compile_ast_set_dict_comprehension",
+      "status": "passed"
+    },
+    {
+      "case": "compile_ast_starred",
+      "status": "passed"
+    },
+    {
+      "case": "ast_leading_zero_literal",
+      "status": "passed"
+    },
+    {
+      "case": "compile_ast_function_signature",
+      "status": "passed"
+    },
+    {
+      "case": "compile_ast_break_continue",
+      "status": "passed"
+    },
+    {
+      "case": "compile_ast_named_expr",
+      "status": "passed"
+    },
+    {
+      "case": "compile_ast_await",
+      "status": "passed"
+    },
+    {
+      "case": "class_name_assignment",
+      "status": "passed"
+    },
+    {
+      "case": "exec_live_globals",
+      "status": "passed"
+    },
+    {
+      "case": "marshal_bigint_code",
+      "status": "passed"
+    },
+    {
+      "case": "zlib_module",
+      "status": "passed"
+    },
+    {
+      "case": "zipfile_module",
+      "status": "passed"
+    },
+    {
+      "case": "zipimport_module",
+      "status": "baseline-failure",
+      "candidateError": "zipimport_module output mismatch\n--- expected ---\nTrue True\nTrue VALUE = 314\nb'zip data'\nTrue\nTrue\nmod True True\nTrue True\n314 True\nTrue True\nfresh True\nnew-hash True 8 True\ncruft-ok True\nImportError True\nVALUE = 'descriptor'\n--- actual ---\nTrue True\nTrue VALUE = 314\nb'zip data'\nFalse\nFalse\nmod True False\nTrue True\n314 True\nTrue True\nfresh True\nnew-hash True 8 True\ncruft-ok True\nImportError True\nVALUE = 'descriptor'",
+      "baselineError": "zipimport_module output mismatch\n--- expected ---\nTrue True\nTrue VALUE = 314\nb'zip data'\nTrue\nTrue\nmod True True\nTrue True\n314 True\nTrue True\nfresh True\nnew-hash True 8 True\ncruft-ok True\nImportError True\nVALUE = 'descriptor'\n--- actual ---\nTrue True\nTrue VALUE = 314\nb'zip data'\nFalse\nFalse\nmod True False\nTrue True\n314 True\nTrue True\nfresh True\nnew-hash True 8 True\ncruft-ok True\nImportError True\nVALUE = 'descriptor'"
+    },
+    {
+      "case": "weakref_module",
+      "status": "passed"
+    },
+    {
+      "case": "weakref_registry_index",
+      "status": "passed"
+    },
+    {
+      "case": "weakref_thread_lifetime",
+      "status": "passed"
+    },
+    {
+      "case": "weakref_hash_cache",
+      "status": "passed"
+    },
+    {
+      "case": "generator_frame_referrers",
+      "status": "passed"
+    },
+    {
+      "case": "generator_result_release",
+      "status": "passed"
+    },
+    {
+      "case": "delegated_exception_result",
+      "status": "passed"
+    },
+    {
+      "case": "except_target_cleanup",
+      "status": "passed"
+    },
+    {
+      "case": "comprehension_target_lifetime",
+      "status": "passed"
+    },
+    {
+      "case": "set_weakref_hash",
+      "status": "passed"
+    },
+    {
+      "case": "set_hash_caching",
+      "status": "passed"
+    },
+    {
+      "case": "set_growing_index",
+      "status": "passed"
+    },
+    {
+      "case": "math_real_type_error",
+      "status": "passed"
+    },
+    {
+      "case": "contextvar_generic_alias",
+      "status": "passed"
+    },
+    {
+      "case": "context_run_empty_star",
+      "status": "passed"
+    },
+    {
+      "case": "context_run_same_context_reentry",
+      "status": "passed"
+    },
+    {
+      "case": "set_remove_key_error",
+      "status": "passed"
+    },
+    {
+      "case": "inspect_module",
+      "status": "passed"
+    },
+    {
+      "case": "sequence_int_subclass",
+      "status": "passed"
+    },
+    {
+      "case": "memoryview_iteration",
+      "status": "passed"
+    },
+    {
+      "case": "socket_bytes_hostname",
+      "status": "baseline-failure",
+      "candidateError": "socket_bytes_hostname output mismatch\n--- expected ---\n('127.0.0.1', 80)\n[('EAI_AGAIN', 11002), ('EAI_BADFLAGS', 10022), ('EAI_FAIL', 11003), ('EAI_FAMILY', 10047), ('EAI_MEMORY', 8), ('EAI_NODATA', 11001), ('EAI_NONAME', 11001), ('EAI_SERVICE', 10109), ('EAI_SOCKTYPE', 10044)]\nTypeError getaddrinfo() argument 1 must be string or None\n--- actual ---\n('127.0.0.1', 80)\n[]\nTypeError getaddrinfo() argument 1 must be string or None",
+      "baselineError": "socket_bytes_hostname output mismatch\n--- expected ---\n('127.0.0.1', 80)\n[('EAI_AGAIN', 11002), ('EAI_BADFLAGS', 10022), ('EAI_FAIL', 11003), ('EAI_FAMILY', 10047), ('EAI_MEMORY', 8), ('EAI_NODATA', 11001), ('EAI_NONAME', 11001), ('EAI_SERVICE', 10109), ('EAI_SOCKTYPE', 10044)]\nTypeError getaddrinfo() argument 1 must be string or None\n--- actual ---\n('127.0.0.1', 80)\n[]\nTypeError getaddrinfo() argument 1 must be string or None"
+    },
+    {
+      "case": "socket_nonblocking_errors",
+      "status": "passed"
+    },
+    {
+      "case": "socket_closed_errors",
+      "status": "passed"
+    },
+    {
+      "case": "socket_index_args",
+      "status": "passed"
+    },
+    {
+      "case": "dict_values_equality",
+      "status": "passed"
+    },
+    {
+      "case": "set_constructor_custom_hash",
+      "status": "passed"
+    },
+    {
+      "case": "format_property_field",
+      "status": "passed"
+    },
+    {
+      "case": "mmap_native",
+      "status": "passed"
+    },
+    {
+      "case": "regex_lookbehind_capture",
+      "status": "baseline-failure",
+      "candidateError": "regex_lookbehind_capture output mismatch\n--- expected ---\n3 (1, 2) {'number': '3'}\nabc (1, 4) {'word': 'abc', 'literal': None}\nabc (1, 4) {'word': 'abc', 'literal': None}\nabc (0, 3) {'marked': None, 'plain': 'abc'}\n[{'marked': None, 'plain': 'abc'}, {'marked': None, 'plain': 'abc'}]\n--- actual ---\n3 (1, 2) {'number': '3'}\nabc (1, 4) {'literal': None, 'word': 'abc'}\nabc (1, 4) {'literal': None, 'word': 'abc'}\nabc (0, 3) {'plain': 'abc', 'marked': None}\n[{'plain': 'abc', 'marked': None}, {'plain': 'abc', 'marked': None}]",
+      "baselineError": "regex_lookbehind_capture output mismatch\n--- expected ---\n3 (1, 2) {'number': '3'}\nabc (1, 4) {'word': 'abc', 'literal': None}\nabc (1, 4) {'word': 'abc', 'literal': None}\nabc (0, 3) {'marked': None, 'plain': 'abc'}\n[{'marked': None, 'plain': 'abc'}, {'marked': None, 'plain': 'abc'}]\n--- actual ---\n3 (1, 2) {'number': '3'}\nabc (1, 4) {'literal': None, 'word': 'abc'}\nabc (1, 4) {'literal': None, 'word': 'abc'}\nabc (0, 3) {'plain': 'abc', 'marked': None}\n[{'plain': 'abc', 'marked': None}, {'plain': 'abc', 'marked': None}]"
+    },
+    {
+      "case": "inspect_currentframe",
+      "status": "passed"
+    },
+    {
+      "case": "dataclass_gc",
+      "status": "passed"
+    },
+    {
+      "case": "dataclass_slots_weakref_field",
+      "status": "passed"
+    },
+    {
+      "case": "dict_keys_mapping_format",
+      "status": "passed"
+    },
+    {
+      "case": "numeric_hash_invariant",
+      "status": "passed"
+    },
+    {
+      "case": "decimal_string_format",
+      "status": "passed"
+    },
+    {
+      "case": "decimal_native_arithmetic",
+      "status": "passed"
+    },
+    {
+      "case": "decimal_native_quantize",
+      "status": "passed"
+    },
+    {
+      "case": "decimal_native_string",
+      "status": "passed"
+    },
+    {
+      "case": "asyncio_native_gc_traversal",
+      "status": "passed"
+    },
+    {
+      "case": "async_taskgroup_current_task",
+      "status": "passed"
+    },
+    {
+      "case": "asyncio_native_call_method_dispatch",
+      "status": "passed"
+    },
+    {
+      "case": "asyncio_native_future_constructor",
+      "status": "passed"
+    },
+    {
+      "case": "asyncio_native_task_constructor",
+      "status": "passed"
+    },
+    {
+      "case": "asyncio_future_new_module_rebind",
+      "status": "passed"
+    },
+    {
+      "case": "asyncio_scheduled_tasks_add_patch",
+      "status": "passed"
+    },
+    {
+      "case": "asyncio_task_init_override",
+      "status": "passed"
+    },
+    {
+      "case": "context_run_bound_callback",
+      "status": "passed"
+    },
+    {
+      "case": "context_run_tuple_star_exception",
+      "status": "passed"
+    },
+    {
+      "case": "unicode_repr_surrogate",
+      "status": "passed"
+    },
+    {
+      "case": "unicode_index_cache",
+      "status": "passed"
+    },
+    {
+      "case": "callmethod_instance_shadow_cache",
+      "status": "passed"
+    },
+    {
+      "case": "call_method_negative_instance_shadow_cache",
+      "status": "passed"
+    },
+    {
+      "case": "callmethod_exact_positional_cache",
+      "status": "passed"
+    },
+    {
+      "case": "call_accumulate_noninteger_fallback",
+      "status": "passed"
+    },
+    {
+      "case": "call_argument_ownership_transfer",
+      "status": "passed"
+    },
+    {
+      "case": "classmethod_attr_int_compare",
+      "status": "passed"
+    },
+    {
+      "case": "debug_frame_metadata",
+      "status": "passed"
+    },
+    {
+      "case": "debug_frame_source_edges",
+      "status": "passed"
+    },
+    {
+      "case": "debug_breakpoint_step",
+      "status": "passed"
+    },
+    {
+      "case": "logging_pathlib_modules",
+      "status": "passed"
+    },
+    {
+      "case": "socket_large_send",
+      "status": "passed"
+    },
+    {
+      "case": "socket_select_modules",
+      "status": "baseline-failure",
+      "candidateError": "socket_select_modules failed (1):\n2\n1\n8 7\n2\n1\nTrue\n1\n([], [], [])\n1\nTypeError\n2\nTrue True\n6\n80 http\nValueError\nTrue True True\nTrue True True\n::1\n127.0.0.1\nTrue True 4\nTrue True\nb'v6' 4 True\n4 4 4 b'6'\n('::1', '0')\n3\nb'udp' True\n2 b'xy' True\nb'p' b'p'\n1 b'q' b'q'\nb'close-write' b''\nTraceback (most recent call last):\n  File \"/home/shawn/mira-posix-stat-20261128/source/tests/fixtures/core/socket_select_modules.py\", line 102, in <module>\n    print(signal.SIGBREAK, 21 in signal.valid_signals())\n          ^^^^^^^^^^^^^^^\nAttributeError: module 'signal' has no attribute 'SIGBREAK'\n",
+      "baselineError": "socket_select_modules failed (1):\n2\n1\n8 7\n2\n1\nTrue\n1\n([], [], [])\n1\nTypeError\n2\nTrue True\n6\n80 http\nValueError\nTrue True True\nTrue True True\n::1\n127.0.0.1\nTrue True 4\nTrue True\nb'v6' 4 True\n4 4 4 b'6'\n('::1', '0')\n3\nb'udp' True\n2 b'xy' True\nb'p' b'p'\n1 b'q' b'q'\nb'close-write' b''\nTraceback (most recent call last):\n  File \"/home/shawn/mira-posix-stat-20261128/source/tests/fixtures/core/socket_select_modules.py\", line 102, in <module>\n    print(signal.SIGBREAK, 21 in signal.valid_signals())\n          ^^^^^^^^^^^^^^^\nAttributeError: module 'signal' has no attribute 'SIGBREAK'\n"
+    },
+    {
+      "case": "file_import",
+      "status": "passed"
+    },
+    {
+      "case": "global_from_import",
+      "status": "passed"
+    },
+    {
+      "case": "package_import",
+      "status": "passed"
+    },
+    {
+      "case": "import_system_model",
+      "status": "passed"
+    },
+    {
+      "case": "relative_import_ellipsis_compile",
+      "status": "passed"
+    },
+    {
+      "case": "vfs_file_io",
+      "status": "passed"
+    },
+    {
+      "case": "file_context_open",
+      "status": "passed"
+    },
+    {
+      "case": "file_io_compat",
+      "status": "baseline-failure",
+      "candidateError": "file_io_compat output mismatch\n--- expected ---\nTrue w utf-8 strict None\nFalse True True False\n4\n15\nFalse\nTrue\nTrue False True\none\n\n5\none\n\n\n['two\\n', 'three']\none\ntwo\nthree\nfour\n3 3\none\nNone None\nb'one'\n2\nb'xy'\n3\nb'a\\r\\nb'\n'a\\r\\nb'\n['a\\n', 'b']\n2\nb'\\xe9?'\n2 233 ?\n2\n5\nok\n2\nb'A?'\niter one\n--- actual ---\nTrue w utf-8 strict None\nFalse True True False\n4\n13\nFalse\nTrue\nTrue False True\none\n\n4\none\n\n\n['two\\n', 'three']\none\ntwo\nthree\nfour\n3 3\none\nNone None\nb'one'\n2\nb'xy'\n3\nb'a\\r\\nb'\n'a\\r\\nb'\n['a\\n', 'b']\n2\nb'\\xe9?'\n2 233 ?\n2\n5\nok\n2\nb'A?'\niter one",
+      "baselineError": "file_io_compat output mismatch\n--- expected ---\nTrue w utf-8 strict None\nFalse True True False\n4\n15\nFalse\nTrue\nTrue False True\none\n\n5\none\n\n\n['two\\n', 'three']\none\ntwo\nthree\nfour\n3 3\none\nNone None\nb'one'\n2\nb'xy'\n3\nb'a\\r\\nb'\n'a\\r\\nb'\n['a\\n', 'b']\n2\nb'\\xe9?'\n2 233 ?\n2\n5\nok\n2\nb'A?'\niter one\n--- actual ---\nTrue w utf-8 strict None\nFalse True True False\n4\n13\nFalse\nTrue\nTrue False True\none\n\n4\none\n\n\n['two\\n', 'three']\none\ntwo\nthree\nfour\n3 3\none\nNone None\nb'one'\n2\nb'xy'\n3\nb'a\\r\\nb'\n'a\\r\\nb'\n['a\\n', 'b']\n2\nb'\\xe9?'\n2 233 ?\n2\n5\nok\n2\nb'A?'\niter one"
+    },
+    {
+      "case": "filesystem_io_edges",
+      "status": "baseline-failure",
+      "candidateError": "filesystem_io_edges output mismatch\n--- expected ---\nos-open-missing True True True True\nos-open-exclusive True True True True\nos-open-directory True True True True\nlseek-invalid-how True True True True\nclose-invalid True True True True\nread-invalid True True True True\nwrite-invalid True True True True\nlseek-invalid True True True True\ndup-invalid True True True True\nget-inherit-invalid True True True True\nset-inherit-invalid True True True True\nfstat-invalid True True True True\nfd-wrapper True True\nclosefd-false True\ncustom-opener-write True\ncustom-opener-call True True\nbuffer-newline True\nread-size-index True\nlseek-index True\nfstat-index True\ndup-index True True\ninherit-index True\nfd-overflow True\nunicode-stat True\nunicode-stat-no-follow True\nunicode-pathlib True True\n--- actual ---\nos-open-missing True True True True\nos-open-exclusive True True True True\nos-open-directory True True True True\nlseek-invalid-how True True True True\nclose-invalid True True True True\nread-invalid True True True True\nwrite-invalid True True True True\nlseek-invalid True True True True\ndup-invalid True True True True\nget-inherit-invalid True True True True\nset-inherit-invalid True True True True\nfstat-invalid True False True True\nfd-wrapper True True\nclosefd-false True\ncustom-opener-write True\ncustom-opener-call True True\nbuffer-newline True\nread-size-index True\nlseek-index True\nfstat-index True\ndup-index True True\ninherit-index True\nfd-overflow True\nunicode-stat True\nunicode-stat-no-follow True\nunicode-pathlib True True",
+      "baselineError": "filesystem_io_edges output mismatch\n--- expected ---\nos-open-missing True True True True\nos-open-exclusive True True True True\nos-open-directory True True True True\nlseek-invalid-how True True True True\nclose-invalid True True True True\nread-invalid True True True True\nwrite-invalid True True True True\nlseek-invalid True True True True\ndup-invalid True True True True\nget-inherit-invalid True True True True\nset-inherit-invalid True True True True\nfstat-invalid True True True True\nfd-wrapper True True\nclosefd-false True\ncustom-opener-write True\ncustom-opener-call True True\nbuffer-newline True\nread-size-index True\nlseek-index True\nfstat-index True\ndup-index True True\ninherit-index True\nfd-overflow True\nunicode-stat True\nunicode-stat-no-follow True\nunicode-pathlib True True\n--- actual ---\nos-open-missing True True True True\nos-open-exclusive True True True True\nos-open-directory True True True True\nlseek-invalid-how True True True True\nclose-invalid True True True True\nread-invalid True True True True\nwrite-invalid True True True True\nlseek-invalid True True True True\ndup-invalid True True True True\nget-inherit-invalid True True True True\nset-inherit-invalid True True True True\nfstat-invalid True False True True\nfd-wrapper True True\nclosefd-false True\ncustom-opener-write True\ncustom-opener-call True True\nbuffer-newline True\nread-size-index True\nlseek-index True\nfstat-index True\ndup-index True True\ninherit-index True\nfd-overflow True\nunicode-stat True\nunicode-stat-no-follow True\nunicode-pathlib True True"
+    },
+    {
+      "case": "io_wrapper_getattr_buffer",
+      "status": "passed"
+    },
+    {
+      "case": "io_base_iteration",
+      "status": "passed"
+    },
+    {
+      "case": "io_open_layering",
+      "status": "passed"
+    },
+    {
+      "case": "thread_daemon_cleanup",
+      "status": "passed"
+    },
+    {
+      "case": "gc_rooted_candidate_graph",
+      "status": "passed"
+    },
+    {
+      "case": "gc_generic_cycles",
+      "status": "passed"
+    },
+    {
+      "case": "gc_function_cycles",
+      "status": "passed"
+    },
+    {
+      "case": "iterator_owner_release",
+      "status": "passed"
+    },
+    {
+      "case": "json_transient_strings",
+      "status": "passed"
+    },
+    {
+      "case": "runtime_transient_text",
+      "status": "passed"
+    },
+    {
+      "case": "set_nested_namedtuple_hash",
+      "status": "passed"
+    },
+    {
+      "case": "two_argument_double_ir_plan",
+      "status": "passed"
+    },
+    {
+      "case": "exceptions",
+      "status": "passed"
+    },
+    {
+      "case": "runtime_error_exceptions",
+      "status": "passed"
+    },
+    {
+      "case": "exception_unwind_with",
+      "status": "passed"
+    },
+    {
+      "case": "typed_exceptions",
+      "status": "passed"
+    },
+    {
+      "case": "attribute_error_native_constructor",
+      "status": "passed"
+    },
+    {
+      "case": "exception_chaining_sys",
+      "status": "passed"
+    },
+    {
+      "case": "exception_self_context",
+      "status": "passed"
+    },
+    {
+      "case": "exception_instance_dict",
+      "status": "passed"
+    },
+    {
+      "case": "inline_attr_constructor",
+      "status": "passed"
+    },
+    {
+      "case": "guarded_numeric_mixed_float",
+      "status": "passed"
+    },
+    {
+      "case": "list_append_batch",
+      "status": "passed"
+    },
+    {
+      "case": "property_access_batch",
+      "status": "passed"
+    },
+    {
+      "case": "range_sum_fusion",
+      "status": "passed"
+    },
+    {
+      "case": "float_point_fastpaths",
+      "status": "passed"
+    },
+    {
+      "case": "json_native_encoder_path",
+      "status": "passed"
+    },
+    {
+      "case": "bound_method_keyword_repeated",
+      "status": "passed"
+    },
+    {
+      "case": "lru_cache_method_binding",
+      "status": "passed"
+    },
+    {
+      "case": "lru_cache_positional_tuple",
+      "status": "passed"
+    },
+    {
+      "case": "weakref_cached_hash_lru",
+      "status": "passed"
+    },
+    {
+      "case": "gzip_buffered_tell",
+      "status": "passed"
+    },
+    {
+      "case": "regex_fixed_width_alt_lookbehind",
+      "status": "passed"
+    },
+    {
+      "case": "yield_from_full_expression",
+      "status": "passed"
+    },
+    {
+      "case": "finally_blocks",
+      "status": "passed"
+    },
+    {
+      "case": "classes",
+      "status": "passed"
+    },
+    {
+      "case": "class_dynamic_attrs",
+      "status": "passed"
+    },
+    {
+      "case": "class_descriptor_cache",
+      "status": "passed"
+    },
+    {
+      "case": "descriptor_setter_only_reads",
+      "status": "passed"
+    },
+    {
+      "case": "descriptor_callable_keyword",
+      "status": "passed"
+    },
+    {
+      "case": "context_managers",
+      "status": "passed"
+    },
+    {
+      "case": "context_manager_exception_traceback",
+      "status": "passed"
+    },
+    {
+      "case": "with_assignment_targets",
+      "status": "passed"
+    },
+    {
+      "case": "with_manager_lifetime",
+      "status": "passed"
+    },
+    {
+      "case": "input_builtin",
+      "status": "passed"
+    },
+    {
+      "case": "exception_group_split",
+      "status": "passed"
+    },
+    {
+      "case": "builtin_methods",
+      "status": "passed"
+    },
+    {
+      "case": "native_list_append_unbound",
+      "status": "passed"
+    },
+    {
+      "case": "native_string_methods_unbound",
+      "status": "passed"
+    },
+    {
+      "case": "str_subclass_native_repr",
+      "status": "passed"
+    },
+    {
+      "case": "trace_hooks",
+      "status": "passed"
+    },
+    {
+      "case": "trace_events",
+      "status": "passed"
+    },
+    {
+      "case": "trace_local_and_exception",
+      "status": "passed"
+    },
+    {
+      "case": "debug_trace_profile_edges",
+      "status": "passed"
+    },
+    {
+      "case": "sys_command_path",
+      "status": "passed"
+    },
+    {
+      "case": "sys_startup_config",
+      "status": "passed"
+    },
+    {
+      "case": "task_async",
+      "status": "passed"
+    },
+    {
+      "case": "async_syntax",
+      "status": "passed"
+    },
+    {
+      "case": "async_await_expression_precedence",
+      "status": "passed"
+    },
+    {
+      "case": "async_generator_await_exception_unwind",
+      "status": "passed"
+    },
+    {
+      "case": "async_generator_suspended_exception",
+      "status": "passed"
+    },
+    {
+      "case": "async_generator_suppressed_cancellation",
+      "status": "passed"
+    },
+    {
+      "case": "threading_runtime_edges",
+      "status": "baseline-failure",
+      "candidateError": "threading_runtime_edges output mismatch\n--- expected ---\nthreading-source True\nmain True 1\nlifecycle-errors [('join-before', 'RuntimeError', 'cannot join thread before it is started'), ('join-current', 'RuntimeError', 'cannot join current thread')]\nlock True True False\nrlock True True\nevent False False\nevent-set True True\nsemaphore True False\nsemaphore-bound ValueError Semaphore released too many times\nbefore None None False\nrunning True True True True\ndaemon-running RuntimeError cannot set daemon status of active thread\nafter False True main [('worker', False)]\nstart-twice RuntimeError threads can only be started once\ncondition ['notify', True] False\nbarrier [0, 1] False\nhooks ['call'] ['call']\ncurrent-frames [(True, True, True)]\ncallable-thread-target ['called']\nshutdown-main\nshutdown-worker\n--- actual ---\nthreading-source False\nmain True 1\nlifecycle-errors [('join-before', 'RuntimeError', 'cannot join thread before it is started'), ('join-current', 'RuntimeError', 'cannot join current thread')]\nlock True True False\nrlock True True\nevent False False\nevent-set True True\nsemaphore True False\nsemaphore-bound ValueError Semaphore released too many times\nbefore None None False\nrunning True True True True\ndaemon-running RuntimeError cannot set daemon status of active thread\nafter False True main [('worker', False)]\nstart-twice RuntimeError threads can only be started once\ncondition ['notify', True] False\nbarrier [0, 1] False\nhooks ['call'] ['call']\ncurrent-frames [(True, True, True)]\ncallable-thread-target ['called']\nshutdown-main\nshutdown-worker",
+      "baselineError": "threading_runtime_edges output mismatch\n--- expected ---\nthreading-source True\nmain True 1\nlifecycle-errors [('join-before', 'RuntimeError', 'cannot join thread before it is started'), ('join-current', 'RuntimeError', 'cannot join current thread')]\nlock True True False\nrlock True True\nevent False False\nevent-set True True\nsemaphore True False\nsemaphore-bound ValueError Semaphore released too many times\nbefore None None False\nrunning True True True True\ndaemon-running RuntimeError cannot set daemon status of active thread\nafter False True main [('worker', False)]\nstart-twice RuntimeError threads can only be started once\ncondition ['notify', True] False\nbarrier [0, 1] False\nhooks ['call'] ['call']\ncurrent-frames [(True, True, True)]\ncallable-thread-target ['called']\nshutdown-main\nshutdown-worker\n--- actual ---\nthreading-source False\nmain True 1\nlifecycle-errors [('join-before', 'RuntimeError', 'cannot join thread before it is started'), ('join-current', 'RuntimeError', 'cannot join current thread')]\nlock True True False\nrlock True True\nevent False False\nevent-set True True\nsemaphore True False\nsemaphore-bound ValueError Semaphore released too many times\nbefore None None False\nrunning True True True True\ndaemon-running RuntimeError cannot set daemon status of active thread\nafter False True main [('worker', False)]\nstart-twice RuntimeError threads can only be started once\ncondition ['notify', True] False\nbarrier [0, 1] False\nhooks ['call'] ['call']\ncurrent-frames [(True, True, True)]\ncallable-thread-target ['called']\nshutdown-main\nshutdown-worker"
+    },
+    {
+      "case": "thread_target_lifetime",
+      "status": "passed"
+    },
+    {
+      "case": "signal_main_thread",
+      "status": "passed"
+    },
+    {
+      "case": "posix_signal_delivery",
+      "status": "passed"
+    },
+    {
+      "case": "posix_process_identities",
+      "status": "passed"
+    },
+    {
+      "case": "posix_private_file_metadata",
+      "status": "passed"
+    },
+    {
+      "case": "symlink_realpath",
+      "status": "passed"
+    },
+    {
+      "case": "asyncio_runtime_edges",
+      "status": "baseline-failure",
+      "candidateError": "asyncio_runtime_edges failed (1):\nasyncio-source False\nloop _UnixSelectorEventLoop\ncustom-await 23\nyield ['a-start', 'b-start', 'a-end', 'b-end'] ['a', 'b']\ncancel-request True 1\ncancelled True True ('reason',)\nsuspended CORO_SUSPENDED True\ncancel-cleanup ['inner', 'outer'] 0\ncoro-created CORO_CREATED False True True coroutine_metadata\ncoro-result 7\ncoro-closed CORO_CLOSED True\nsocket b'PING'\nTraceback (most recent call last):\n  File \"/home/shawn/mira-posix-stat-20261128/source/tests/fixtures/core/asyncio_runtime_edges.py\", line 128, in <module>\n    asyncio.run(main())\n    ~~~~~~~~~~~^^^^^^^^\n  File \"/home/shawn/mira-posix-signals-20261128/baseline/.xlang/python/lib/python3.14/asyncio/runners.py\", line 204, in run\n        with Runner(debug=debug, loop_factory=loop_factory) as runner:\n        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n    ...<3 lines>...\n    def _cancel_all_tasks(loop):\n    ^^^^\n  File \"/home/shawn/mira-posix-signals-20261128/baseline/.xlang/python/lib/python3.14/asyncio/runners.py\", line 205, in run\n    return runner.run(main)\n           ~~~~~~~~~~^^^^^^\n  File \"/home/shawn/mira-posix-signals-20261128/baseline/.xlang/python/lib/python3.14/asyncio/runners.py\", line 128, in run\n    return self._loop.run_until_complete(task)\n           ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^\n  File \"/home/shawn/mira-posix-signals-20261128/baseline/.xlang/python/lib/python3.14/asyncio/base_events.py\", line 720, in run_until_complete\n    return future.result()\n           ~~~~~~~~~~~~~^^\n  File \"/home/shawn/mira-posix-stat-20261128/source/tests/fixtures/core/asyncio_runtime_edges.py\", line 106, in main\n    process = await asyncio.create_subprocess_exec(\n              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n    ...<5 lines>...\n    )\n    ^\n  File \"/home/shawn/mira-posix-signals-20261128/baseline/.xlang/python/lib/python3.14/asyncio/subprocess.py\", line 224, in create_subprocess_exec\n    transport, protocol = await loop.subprocess_exec(\n                          ^^^^^^^^^^^^^^^^^^^^^^^^^^^\n    ...<3 lines>...\n        stderr=stderr, **kwds)\n        ^^^^^^^^^^^^^^^^^^^^^^\n  File \"/home/shawn/mira-posix-signals-20261128/baseline/.xlang/python/lib/python3.14/asyncio/base_events.py\", line 1809, in subprocess_exec\n    transport = await self._make_subprocess_transport(\n                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n        protocol, popen_args, False, stdin, stdout, stderr,\n        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n        bufsize, **kwargs)\n        ^^^^^^^^^^^^^^^^^^\n  File \"/home/shawn/mira-posix-signals-20261128/baseline/.xlang/python/lib/python3.14/asyncio/unix_events.py\", line 203, in _make_subprocess_transport\n    transp = _UnixSubprocessTransport(self, protocol, args, shell,\n                                    stdin, stdout, stderr, bufsize,\n                                    waiter=waiter, extra=extra,\n                                    **kwargs)\n  File \"/home/shawn/mira-posix-signals-20261128/baseline/.xlang/python/lib/python3.14/asyncio/base_subprocess.py\", line 39, in __init__\n    self._start(args=args, shell=shell, stdin=stdin, stdout=stdout,\n    ~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n                stderr=stderr, bufsize=bufsize, **kwargs)\n                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/home/shawn/mira-posix-signals-20261128/baseline/.xlang/python/lib/python3.14/asyncio/unix_events.py\", line 858, in _start\n    self._proc = subprocess.Popen(\n                 ~~~~~~~~~~~~~~~~^\n        args, shell=shell, stdin=stdin, stdout=stdout, stderr=stderr,\n        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n        universal_newlines=False, bufsize=bufsize, **kwargs)\n        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/home/shawn/mira-posix-signals-20261128/baseline/.xlang/python/lib/python3.14/subprocess.py\", line 1039, in __init__\n    self._execute_child(args, executable, preexec_fn, close_fds,\n    ~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n                        pass_fds, cwd, env,\n                        ^^^^^^^^^^^^^^^^^^^\n    ...<5 lines>...\n                        gid, gids, uid, umask,\n                        ^^^^^^^^^^^^^^^^^^^^^^\n                        start_new_session, process_group)\n                        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/home/shawn/mira-posix-signals-20261128/baseline/.xlang/python/lib/python3.14/subprocess.py\", line 1990, in _execute_child\n    raise child_exception_type(errno_num, err_msg, err_filename)\nFileNotFoundError: (2, 'No such file or directory')\n",
+      "baselineError": "asyncio_runtime_edges failed (1):\nasyncio-source False\nloop _UnixSelectorEventLoop\ncustom-await 23\nyield ['a-start', 'b-start', 'a-end', 'b-end'] ['a', 'b']\ncancel-request True 1\ncancelled True True ('reason',)\nsuspended CORO_SUSPENDED True\ncancel-cleanup ['inner', 'outer'] 0\ncoro-created CORO_CREATED False True True coroutine_metadata\ncoro-result 7\ncoro-closed CORO_CLOSED True\nsocket b'PING'\nTraceback (most recent call last):\n  File \"/home/shawn/mira-posix-stat-20261128/source/tests/fixtures/core/asyncio_runtime_edges.py\", line 128, in <module>\n    asyncio.run(main())\n    ~~~~~~~~~~~^^^^^^^^\n  File \"/home/shawn/mira-posix-signals-20261128/baseline/.xlang/python/lib/python3.14/asyncio/runners.py\", line 204, in run\n        with Runner(debug=debug, loop_factory=loop_factory) as runner:\n        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n    ...<3 lines>...\n    def _cancel_all_tasks(loop):\n    ^^^^\n  File \"/home/shawn/mira-posix-signals-20261128/baseline/.xlang/python/lib/python3.14/asyncio/runners.py\", line 205, in run\n    return runner.run(main)\n           ~~~~~~~~~~^^^^^^\n  File \"/home/shawn/mira-posix-signals-20261128/baseline/.xlang/python/lib/python3.14/asyncio/runners.py\", line 128, in run\n    return self._loop.run_until_complete(task)\n           ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^\n  File \"/home/shawn/mira-posix-signals-20261128/baseline/.xlang/python/lib/python3.14/asyncio/base_events.py\", line 720, in run_until_complete\n    return future.result()\n           ~~~~~~~~~~~~~^^\n  File \"/home/shawn/mira-posix-stat-20261128/source/tests/fixtures/core/asyncio_runtime_edges.py\", line 106, in main\n    process = await asyncio.create_subprocess_exec(\n              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n    ...<5 lines>...\n    )\n    ^\n  File \"/home/shawn/mira-posix-signals-20261128/baseline/.xlang/python/lib/python3.14/asyncio/subprocess.py\", line 224, in create_subprocess_exec\n    transport, protocol = await loop.subprocess_exec(\n                          ^^^^^^^^^^^^^^^^^^^^^^^^^^^\n    ...<3 lines>...\n        stderr=stderr, **kwds)\n        ^^^^^^^^^^^^^^^^^^^^^^\n  File \"/home/shawn/mira-posix-signals-20261128/baseline/.xlang/python/lib/python3.14/asyncio/base_events.py\", line 1809, in subprocess_exec\n    transport = await self._make_subprocess_transport(\n                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n        protocol, popen_args, False, stdin, stdout, stderr,\n        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n        bufsize, **kwargs)\n        ^^^^^^^^^^^^^^^^^^\n  File \"/home/shawn/mira-posix-signals-20261128/baseline/.xlang/python/lib/python3.14/asyncio/unix_events.py\", line 203, in _make_subprocess_transport\n    transp = _UnixSubprocessTransport(self, protocol, args, shell,\n                                    stdin, stdout, stderr, bufsize,\n                                    waiter=waiter, extra=extra,\n                                    **kwargs)\n  File \"/home/shawn/mira-posix-signals-20261128/baseline/.xlang/python/lib/python3.14/asyncio/base_subprocess.py\", line 39, in __init__\n    self._start(args=args, shell=shell, stdin=stdin, stdout=stdout,\n    ~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n                stderr=stderr, bufsize=bufsize, **kwargs)\n                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/home/shawn/mira-posix-signals-20261128/baseline/.xlang/python/lib/python3.14/asyncio/unix_events.py\", line 858, in _start\n    self._proc = subprocess.Popen(\n                 ~~~~~~~~~~~~~~~~^\n        args, shell=shell, stdin=stdin, stdout=stdout, stderr=stderr,\n        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n        universal_newlines=False, bufsize=bufsize, **kwargs)\n        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/home/shawn/mira-posix-signals-20261128/baseline/.xlang/python/lib/python3.14/subprocess.py\", line 1039, in __init__\n    self._execute_child(args, executable, preexec_fn, close_fds,\n    ~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n                        pass_fds, cwd, env,\n                        ^^^^^^^^^^^^^^^^^^^\n    ...<5 lines>...\n                        gid, gids, uid, umask,\n                        ^^^^^^^^^^^^^^^^^^^^^^\n                        start_new_session, process_group)\n                        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/home/shawn/mira-posix-signals-20261128/baseline/.xlang/python/lib/python3.14/subprocess.py\", line 1990, in _execute_child\n    raise child_exception_type(errno_num, err_msg, err_filename)\nFileNotFoundError: (2, 'No such file or directory')\n"
+    },
+    {
+      "case": "closures",
+      "status": "passed"
+    },
+    {
+      "case": "nonlocal_counter",
+      "status": "passed"
+    },
+    {
+      "case": "closure_cell_semantics",
+      "status": "passed"
+    },
+    {
+      "case": "closure_frame_reuse",
+      "status": "passed"
+    },
+    {
+      "case": "any_generator_consume_fastpath",
+      "status": "passed"
+    },
+    {
+      "case": "sum_generator_consume_fastpath",
+      "status": "passed"
+    },
+    {
+      "case": "closure_arg_binary_inline",
+      "status": "passed"
+    },
+    {
+      "case": "ast_alias_source_locations",
+      "status": "passed"
+    },
+    {
+      "case": "os_statvfs",
+      "status": "passed"
+    },
+    {
+      "case": "module_and_statement_syntax",
+      "status": "passed"
+    },
+    {
+      "case": "function_and_class_syntax",
+      "status": "passed"
+    },
+    {
+      "case": "expression_syntax",
+      "status": "passed"
+    },
+    {
+      "case": "core_value_and_object_model",
+      "status": "passed"
+    },
+    {
+      "case": "functions_and_calls",
+      "status": "passed"
+    },
+    {
+      "case": "exceptions",
+      "status": "passed"
+    },
+    {
+      "case": "containers",
+      "status": "passed"
+    },
+    {
+      "case": "strings_and_unicode",
+      "status": "passed"
+    },
+    {
+      "case": "imports_and_modules",
+      "status": "passed"
+    },
+    {
+      "case": "builtins",
+      "status": "passed"
+    },
+    {
+      "case": "standard_modules",
+      "status": "passed"
+    },
+    {
+      "case": "uncaught_exception",
+      "status": "passed"
+    },
+    {
+      "case": "uncaught_runtime_error",
+      "status": "passed"
+    },
+    {
+      "case": "unset_instance_attr",
+      "status": "passed"
+    }
+  ]
+}
