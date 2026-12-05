@@ -407,7 +407,9 @@ bool value_hash_key(const Value& value, size_t& out, std::string& error) {
         out = string_object_hash(*string);
         return true;
       }
-      {
+      // Exact bytes and tuples do not have numeric or string payload attributes.
+      if (value.as.obj == nullptr ||
+          (value.as.obj->kind != ObjectKind::Bytes && value.as.obj->kind != ObjectKind::Tuple)) {
         if (value_int_like_hash(value, out)) {
           return true;
         }
@@ -454,10 +456,12 @@ bool value_hash_key(const Value& value, size_t& out, std::string& error) {
         for (const auto& item : tuple->items) {
           size_t item_hash = 0;
           const bool known_intrinsic = intrinsic && try_intrinsic_tuple_member_hash(item, item_hash);
-          if (!known_intrinsic && !value_hash_key(item, item_hash, error)) return false;
+          if (!known_intrinsic) {
+            if (!value_hash_key(item, item_hash, error)) return false;
+            if (intrinsic) intrinsic = intrinsic_tuple_hash_member(item);
+          }
           hash = (hash ^ item_hash) * 1000003ul;
           hash ^= tuple->items.size();
-          if (intrinsic && !known_intrinsic) intrinsic = intrinsic_tuple_hash_member(item);
         }
         out = hash == static_cast<size_t>(-1) ? static_cast<size_t>(-2) : hash;
         // A fresh BPE pair participates in multiple native dict hashes. Reuse
