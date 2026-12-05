@@ -161,6 +161,11 @@ bool string_payload_view(const Value& value, std::string_view& out) {
 }
 
 bool int_payload_value(const Value& value, int64_t& out) {
+  // Exact bytes and tuples cannot supply an integer payload.
+  if (value.tag == ValueTag::Object && value.as.obj != nullptr &&
+      (value.as.obj->kind == ObjectKind::Bytes || value.as.obj->kind == ObjectKind::Tuple)) {
+    return false;
+  }
   if (value_int_like_to_i64(value, out)) {
     return true;
   }
