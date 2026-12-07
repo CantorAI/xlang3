@@ -18,7 +18,7 @@ limitations under the License.
 #include "xlang3/parser.h"
 #include "xlang3/python_names.h"
 #include "xlang3/scope_analysis.h"
-
+#include "xlang3/indexed_reduction.h"
 #include "xlang_module_globals.h"
 
 #include <algorithm>
@@ -3388,12 +3388,12 @@ private:
     auto break_jumps = pop_loop_control();
     emit(ir::Op::Jump, start);
     patch_iter_done(iter_next, static_cast<uint32_t>(fn_.code.size()));
+    if constexpr (XLANG3_INDEXED_REDUCTION_ENABLED) mark_indexed_reduction_backedge(iter_next, fn_.code.size() - 1);
     lower_body(loop.else_body);
     for (const auto jump : break_jumps) {
       patch_jump(jump, static_cast<uint32_t>(fn_.code.size()));
     }
   }
-
   void lower_async_for_loop(const ast::ForStmt& loop) {
     const auto* target_name = dynamic_cast<const ast::NameExpr*>(loop.target_expr.get());
     const std::string target = target_name != nullptr ? target_name->name : loop.target;
@@ -7308,6 +7308,55 @@ private:
   std::vector<uint32_t> literal_none_identity_results_;
   uint32_t next_hidden_local_ = 0;
   bool defer_comprehension_target_store_fusion_ = false;
+
+#if XLANG3_INDEXED_REDUCTION_ENABLED
+  // Advisory only. The VM must prove the complete loop and its live guards
+  // before using this hint. Ordinary Jump semantics ignore this operand.
+  static constexpr uint32_t kIndexedReductionBackedgeHint = 0x58495234u;
+
+  XLANG3_NOINLINE void mark_indexed_reduction_backedge(size_t head, size_t backedge) {
+    auto& code = fn_.code;
+    if (backedge >= code.size() || head >= backedge || !fn_.cell_slots.empty()) return;
+    const size_t span = backedge - head;
+    if (span < 5 || span >= 24) return;
+
+    auto& jump = code[backedge];
+    const auto& entry = code[head];
+    const auto& add = code[backedge - 2];
+    const auto& store = code[backedge - 1];
+    if (jump.op != ir::Op::Jump || jump.dst != head ||
+        jump.a != 0 || jump.b != 0 || jump.c != 0 ||
+        entry.op != ir::Op::IterNextLocal || entry.b != backedge + 1 ||
+        entry.a == entry.c || add.op != ir::Op::InplaceAdd ||
+        store.op != ir::Op::StoreLocal || store.a != add.dst ||
+        store.dst == entry.dst) {
+      return;
+    }
+
+    unsigned reads = 0;
+    bool saw_multiply = false;
+    for (size_t ip = head + 1; ip < backedge - 2; ++ip) {
+      switch (code[ip].op) {
+        case ir::Op::LoadLocal:
+        case ir::Op::LoadLocalPair:
+        case ir::Op::GuardedLocalListGetItem:
+          break;
+        case ir::Op::GetItem:
+          if (saw_multiply || ++reads > 4) return;
+          break;
+        case ir::Op::Mul:
+          if (saw_multiply || reads < 2) return;
+          saw_multiply = true;
+          break;
+        default:
+          return;
+      }
+    }
+    if (saw_multiply) jump.c = kIndexedReductionBackedgeHint;
+  }
+#else
+  static void mark_indexed_reduction_backedge(size_t, size_t) noexcept {}
+#endif
 };
 
 } // namespace

@@ -255,6 +255,8 @@ set(XLANG3_SYSTEM_RUNTIME_SOURCES
   src/runtime/modules/system/zlib_module.cpp
   src/runtime/modules/system/zip_archive.cpp
   src/runtime/modules/system/zipimport_module.cpp
+  # Private event/TLS helpers stay outside the DLL export scanner.
+  src/runtime/indexed_reduction_events.cpp
 )
 
 if(NOT XLANG3_EMBEDDED)

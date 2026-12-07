@@ -135,7 +135,36 @@ XLANG3_VM_FLOW_TRACKED(Not, xlang3::xlang_vm::ops::truth_op(in, runtime_, regs, 
 XLANG3_VM_FLOW(NotJumpIfFalse, xlang3::xlang_vm::ops::not_jump_if_false(in, runtime_, regs, ip, [&](int64_t event, const Value* arg) { return emit_monitoring_event(frame, event, arg); }, raise_runtime_error, raise_exception_value))
 XLANG3_VM_FLOW_TRACKED(Neg, xlang3::xlang_vm::ops::neg(in, module, module_owner, runtime_, regs, native_call_args, ip, result, execution_lock, make_generator_if_needed, push_frame, raise_runtime_error, raise_exception_value))
 XLANG3_VM_FLOW_TRACKED(Invert, xlang3::xlang_vm::ops::invert(in, module, module_owner, runtime_, regs, native_call_args, ip, result, execution_lock, make_generator_if_needed, push_frame, raise_runtime_error, raise_exception_value))
+#if XLANG3_INDEXED_REDUCTION_ENABLED
+case ir::Op::Jump: {
+  uint32_t forwarded_events = 0;
+  if (in.c == indexed_reduction::kBackedgeHint && !debug_poll_active &&
+      !frame_observability_active && !count_opcode_dispatches && frame.monitoring_events == 0 &&
+      pending_events == 0 && indexed_reduction::enabled() &&
+      indexed_reduction::try_execute(runtime_, frame, execution_lock_ticks, active_dispatch_ip,
+                                     forwarded_events)) {
+    if (forwarded_events != 0) {
+      pending_events = forwarded_events;
+      goto indexed_reduction_dispatch_polled;
+    }
+    continue;
+  }
+  const XlangVMOpFlow flow = xlang3::xlang_vm::ops::jump(
+      in, fn, runtime_, regs, locals, ip,
+      !frame_observability_active && (frame.monitoring_events & kSysMonitoringEventJump) == 0,
+      [&](int64_t event, const Value* arg) { return emit_monitoring_event(frame, event, arg); },
+      raise_runtime_error, raise_exception_value);
+  if (flow == XlangVMOpFlow::ContinueLoop) continue;
+  if (flow == XlangVMOpFlow::ReturnResult) {
+    save_generator_exception_context();
+    return result;
+  }
+  if (flow != XlangVMOpFlow::Next) goto switch_frame;
+  break;
+}
+#else
 XLANG3_VM_FLOW(Jump, xlang3::xlang_vm::ops::jump(in, fn, runtime_, regs, locals, ip, !frame_observability_active && (frame.monitoring_events & kSysMonitoringEventJump) == 0, [&](int64_t event, const Value* arg) { return emit_monitoring_event(frame, event, arg); }, raise_runtime_error, raise_exception_value))
+#endif
 XLANG3_VM_FLOW(JumpIfFalse, xlang3::xlang_vm::ops::jump_if_false(in, runtime_, regs, ip, [&](int64_t event, const Value* arg) { return emit_monitoring_event(frame, event, arg); }, raise_runtime_error, raise_exception_value))
 XLANG3_VM_FLOW_TRACKED(MoveJumpIfFalse, xlang3::xlang_vm::ops::move_jump_if_false(in, runtime_, regs, ip, [&](int64_t event, const Value* arg) { return emit_monitoring_event(frame, event, arg); }, raise_runtime_error, raise_exception_value))
 XLANG3_VM_FLOW_TRACKED(MoveJumpIfTrue, xlang3::xlang_vm::ops::move_jump_if_true(in, runtime_, regs, ip, [&](int64_t event, const Value* arg) { return emit_monitoring_event(frame, event, arg); }, raise_runtime_error, raise_exception_value))

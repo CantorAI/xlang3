@@ -75,6 +75,7 @@ limitations under the License.
 #endif
 
 #include "xlang_vm_inline_support.h"
+#include "xlang_vm_indexed_reduction.h"
 
 namespace xlang3 {
 
@@ -2504,7 +2505,12 @@ RuntimeResult Interpreter::run_function(
       // delivery to 64 IR instructions, so the ordinary per-op path must stay
       // a TLS countdown; the helper performs the global acquire poll only at
       // that interval. Keep event handling here at the dispatch boundary.
+#if XLANG3_INDEXED_REDUCTION_ENABLED
+      uint32_t pending_events = interpreter_poll_pending_events();
+indexed_reduction_dispatch_polled:
+#else
       const uint32_t pending_events = interpreter_poll_pending_events();
+#endif
       if (XLANG3_UNLIKELY(pending_events != 0)) {
         if ((pending_events & kInterpreterEventWeakrefCallbacks) != 0) {
           weakref_dispatch_callbacks(runtime_);

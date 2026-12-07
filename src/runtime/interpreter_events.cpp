@@ -13,6 +13,7 @@ See the License for the specific language governing permissions and
 limitations under the License.
 */
 #include "xlang3/interpreter_events.h"
+#include "xlang3/indexed_reduction.h"
 
 #include <atomic>
 
@@ -20,8 +21,13 @@ namespace xlang3 {
 namespace {
 
 std::atomic<uint32_t> g_interpreter_pending_events{0};
+#if XLANG3_INDEXED_REDUCTION_ENABLED
+using indexed_reduction_events::g_local_event_poll_hint;
+using indexed_reduction_events::g_global_poll_countdown;
+#else
 thread_local uint32_t g_local_event_poll_hint = 0;
 thread_local uint32_t g_global_poll_countdown = 64;
+#endif
 
 } // namespace
 

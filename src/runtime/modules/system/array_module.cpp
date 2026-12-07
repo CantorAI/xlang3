@@ -5,6 +5,7 @@ Licensed under the Apache License, Version 2.0 (the "License");
 #include "xlang3/builtins.h"
 
 #include "xlang3/functional_iterators.h"
+#include "xlang3/indexed_reduction.h"
 #include "xlang3/module_object.h"
 #include "xlang3/object_model.h"
 #include "xlang3/sequence.h"
@@ -700,6 +701,79 @@ bool array_imul(Runtime& runtime, const Value* args, uint32_t argc, Value& out,
 }
 
 } // namespace
+
+#if XLANG3_INDEXED_REDUCTION_PLATFORM
+#pragma code_seg(push, ".text$zz")
+// Borrow only for the caller's bounded, callback-free VM execution while its
+// execution lock and owning receiver stay live. This does not export a buffer.
+bool array_try_readonly_numeric_storage(
+    const Value& receiver, const NativeFunctionObject* getter, char typecode,
+    const char*& bytes, size_t& count) {
+  const uint32_t byte_order = 1;
+  if ((typecode != 'i' && typecode != 'd') ||
+      std::numeric_limits<unsigned char>::digits != 8 ||
+      sizeof(int32_t) != 4 || sizeof(double) != 8 ||
+      !std::numeric_limits<double>::is_iec559 ||
+      *reinterpret_cast<const unsigned char*>(&byte_order) != 1) {
+    return false;
+  }
+
+  const auto* instance = value_as_instance(receiver);
+  if (instance == nullptr || getter == nullptr ||
+      (receiver.flags & kXlangValueBorrowedRefFlag) != 0 ||
+      instance->native_type != kArrayNativeType ||
+      instance->native_data == nullptr || instance->native_data_cast != nullptr ||
+      instance->native_owner != instance->native_data ||
+      instance->native_data_cleanup == nullptr || instance->native_data_clear == nullptr ||
+      instance->native_get_attr != array_get_attr ||
+      instance->native_set_attr != nullptr || instance->native_delete_attr != nullptr ||
+      instance->native_trace_hook != nullptr) {
+    return false;
+  }
+
+  const auto* klass = value_as_class(instance->klass);
+  if (klass == nullptr || klass->has_explicit_bases || !klass->bases.empty() ||
+      klass->base.tag != ValueTag::Invalid || klass->has_getattribute_hook ||
+      klass->has_getattr_hook) {
+    return false;
+  }
+
+  // A cached native pointer is weak. Look up the current direct class slot
+  // without descriptors or name construction and dereference only its Value.
+  const NativeFunctionObject* live_getter = nullptr;
+  for (const auto& [name, method] : klass->attrs) {
+    if (name == "__getitem__") {
+      live_getter = value_as_native_function(method);
+      break;
+    }
+  }
+  if (live_getter != getter || live_getter->callback != array_getitem ||
+      !live_getter->bind_as_descriptor || live_getter->capture_expressions ||
+      live_getter->user_data != nullptr) {
+    return false;
+  }
+
+  const auto& state = *static_cast<const ArrayState*>(instance->native_data);
+  const size_t itemsize = typecode == 'i' ? sizeof(int32_t) : sizeof(double);
+  if (state.typecode != typecode || state.itemsize != itemsize ||
+      value_as_class(state.result_class) != klass) {
+    return false;
+  }
+  const auto* storage = value_as_bytearray(state.storage);
+  if (storage == nullptr || storage->buffer_exports != 0 ||
+      storage->value.size() % itemsize != 0) {
+    return false;
+  }
+  const auto items = storage->value.size() / itemsize;
+  if (items > static_cast<size_t>(std::numeric_limits<int64_t>::max())) {
+    return false;
+  }
+  bytes = storage->value.data();
+  count = items;
+  return true;
+}
+#pragma code_seg(pop)
+#endif
 
 void register_array_module(Runtime& runtime) {
   std::vector<std::pair<std::string, Value>> attrs;
