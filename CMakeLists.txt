@@ -547,6 +547,11 @@ add_xlang3_cpp_test(xlang3_serialized_lifetime_tests tests/cpp/serialized_lifeti
 add_xlang3_cpp_test(xlang3_memory_tests tests/cpp/memory_tests.cpp)
 add_xlang3_cpp_test(xlang3_parser_tests tests/cpp/parser_tests.cpp)
 add_xlang3_cpp_test(xlang3_interpreter_tests tests/cpp/interpreter_tests.cpp)
+# The interpreter fixture inspects private VM frames, which include the native
+# thread lock declaration. Keep that private header path on this test target.
+target_include_directories(xlang3_interpreter_tests PRIVATE
+  ${CMAKE_CURRENT_SOURCE_DIR}/src/runtime/modules/thread
+)
 set(xlang3_interpreter_python_fixture_files
   "${CMAKE_CURRENT_SOURCE_DIR}/tests/cpp/sqlite_aggregate_sdk_probe.py"
   "${CMAKE_CURRENT_SOURCE_DIR}/tests/cpp/sqlite_statement_cache_sdk_probe.py"
