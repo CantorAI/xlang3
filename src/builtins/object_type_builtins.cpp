@@ -31,6 +31,12 @@ limitations under the License.
 #include <cerrno>
 #include <cctype>
 #include <cstdlib>
+#include <cmath>
+#include <limits>
+#include <locale.h>
+#ifdef __APPLE__
+#include <xlocale.h>
+#endif
 #include <exception>
 #include <set>
 #include <string>
@@ -4238,6 +4244,124 @@ bool builtin_is_native_object_identity_compare(const NativeFunctionObject& nativ
   return native.callback == builtin_object_eq || native.callback == builtin_object_ne;
 }
 
+
+namespace {
+struct FloatFromHexState {
+  Value float_type;
+  Value string_type;
+};
+
+bool builtin_float_fromhex(Runtime& runtime, const Value* args, uint32_t argc,
+                           Value& out, std::string& error, void* data) {
+  auto* state = static_cast<FloatFromHexState*>(data);
+  auto fail = [&](const char* type, const char* message) {
+    error = message;
+    runtime.raise_class_error(type, error);
+    return false;
+  };
+  auto* owner = argc > 0 ? value_as_class(args[0]) : nullptr;
+  if (state == nullptr || argc != 2 || owner == nullptr ||
+      !class_is_subclass(owner, value_as_class(state->float_type)))
+    return fail("TypeError", "float.fromhex() requires one string argument");
+
+  auto* text = value_as_string(args[1]);
+  if (text == nullptr) {
+    auto* instance = value_as_instance(args[1]);
+    if (instance != nullptr && class_is_subclass(value_as_class(instance->klass),
+                                                value_as_class(state->string_type))) {
+      // A Unicode subclass contributes its stored string, without invoking
+      // an overridden __str__ or __getattribute__ conversion hook.
+      for (const auto& item : instance->attrs) {
+        if (item.first == "__xlang3_string_value__") {
+          text = value_as_string(item.second);
+          break;
+        }
+      }
+    }
+  }
+  if (text == nullptr) return fail("TypeError", "fromhex() argument must be str");
+  std::string_view input = string_object_view(*text);
+  auto whitespace = [](char ch) {
+    return ch == ' ' || ch == '\t' || ch == '\n' || ch == '\r' || ch == '\f' || ch == '\v';
+  };
+  while (!input.empty() && whitespace(input.front())) input.remove_prefix(1);
+  while (!input.empty() && whitespace(input.back())) input.remove_suffix(1);
+  size_t position = 0;
+  const bool negative = !input.empty() && input.front() == '-';
+  if (!input.empty() && (input.front() == '-' || input.front() == '+')) ++position;
+  std::string special(input.substr(position));
+  for (char& ch : special) if (ch >= 'A' && ch <= 'Z') ch = static_cast<char>(ch + ('a' - 'A'));
+  double number = 0.0;
+  if (special == "inf" || special == "infinity") {
+    number = std::copysign(std::numeric_limits<double>::infinity(), negative ? -1.0 : 1.0);
+  } else if (special == "nan") {
+    number = std::copysign(std::numeric_limits<double>::quiet_NaN(), negative ? -1.0 : 1.0);
+  } else {
+    if (position + 1 < input.size() && input[position] == '0' &&
+        (input[position + 1] == 'x' || input[position + 1] == 'X')) position += 2;
+    const size_t first_digit = position;
+    auto hexadecimal = [](char ch) {
+      return (ch >= '0' && ch <= '9') || (ch >= 'a' && ch <= 'f') || (ch >= 'A' && ch <= 'F');
+    };
+    size_t digits = 0;
+    while (position < input.size() && hexadecimal(input[position])) { ++position; ++digits; }
+    if (position < input.size() && input[position] == '.') {
+      ++position;
+      while (position < input.size() && hexadecimal(input[position])) { ++position; ++digits; }
+    }
+    bool exponent = false;
+    if (position < input.size() && (input[position] == 'p' || input[position] == 'P')) {
+      exponent = true;
+      ++position;
+      if (position < input.size() && (input[position] == '+' || input[position] == '-')) ++position;
+      const size_t start = position;
+      while (position < input.size() && input[position] >= '0' && input[position] <= '9') ++position;
+      if (position == start) return fail("ValueError", "invalid hexadecimal floating-point string");
+    }
+    if (digits == 0 || position != input.size())
+      return fail("ValueError", "invalid hexadecimal floating-point string");
+    std::string token = negative ? "-0x" : "0x";
+    token.append(input.substr(first_digit));
+    if (!exponent) token += "p0";
+    char* end = nullptr;
+    const int saved_errno = errno;
+#ifdef _WIN32
+    _locale_t locale = _create_locale(LC_NUMERIC, "C");
+    if (locale == nullptr) return fail("MemoryError", "unable to create float conversion locale");
+    number = _strtod_l(token.c_str(), &end, locale);
+    _free_locale(locale);
+#else
+    locale_t locale = newlocale(LC_NUMERIC_MASK, "C", nullptr);
+    if (locale == nullptr) return fail("MemoryError", "unable to create float conversion locale");
+    number = strtod_l(token.c_str(), &end, locale);
+    freelocale(locale);
+#endif
+    errno = saved_errno;
+    if (end != token.c_str() + token.size())
+      return fail("ValueError", "invalid hexadecimal floating-point string");
+    if (std::isinf(number))
+      return fail("OverflowError", "hexadecimal value too large to represent as a float");
+  }
+  Value parsed = Value::number(number);
+  if (value_is(args[0], state->float_type)) {
+    value_assign_fast(out, parsed);
+    return true;
+  }
+  return runtime_call_callable(runtime, args[0], &parsed, 1, out, error);
+}
+
+bool builtin_float_fromhex_kw(Runtime& runtime, const Value* args, uint32_t argc,
+                              const NativeKeywordArg*, uint32_t kwargc,
+                              Value& out, std::string& error, void* data) {
+  if (kwargc != 0) {
+    error = "float.fromhex() takes no keyword arguments";
+    runtime.raise_class_error("TypeError", error);
+    return false;
+  }
+  return builtin_float_fromhex(runtime, args, argc, out, error, data);
+}
+} // namespace
+
 void register_object_type_builtins(Runtime& runtime) {
   std::vector<std::pair<std::string, Value>> object_attrs;
   object_attrs.push_back({"__module__", Value::string("builtins")});
@@ -4808,6 +4932,25 @@ void register_object_type_builtins(Runtime& runtime) {
     std::string ignored;
     object_set_attr(not_implemented, "__xlang3_string_value__", Value::string("NotImplemented"), ignored);
     runtime.register_builtin("NotImplemented", std::move(not_implemented));
+  }
+
+  // Retain canonical types for saved descriptors even if builtins are rebound.
+  const Value* float_type = runtime.find_builtin("float");
+  const Value* string_type = runtime.find_builtin("str");
+  if (float_type != nullptr && string_type != nullptr) {
+    if (auto* klass = value_as_class(*float_type)) {
+      auto* state = new FloatFromHexState;
+      value_assign_fast(state->float_type, *float_type);
+      value_assign_fast(state->string_type, *string_type);
+      runtime.register_native_package_cleanup(state, [](void* data) {
+        delete static_cast<FloatFromHexState*>(data);
+      });
+      Value method = runtime.make_native_function("float.fromhex", builtin_float_fromhex, state,
+          nullptr, nullptr, false, builtin_float_fromhex_kw);
+      builtin_method_set_text_signature(method, "($type, string, /)");
+      klass->attrs["fromhex"] = Value::class_method(std::move(method));
+      klass->version = next_class_version_tag();
+    }
   }
 
   runtime.register_native_builtin("id", builtin_id, builtin_fast_adapter<builtin_id, 1>);
