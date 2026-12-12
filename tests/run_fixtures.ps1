@@ -96,6 +96,7 @@ $cases = @(
     "generic_class_annotation_scope",
     "generic_class_frame_locals",
     "float_identity_containers",
+    "float_fromhex",
     "bool_numeric_properties",
     "decorator_warning_line",
     "breakpoint_builtin",
