@@ -72,7 +72,10 @@ import pydantic_core
 
 release = Path(os.environ["XLANG3_LONG_PATH_TEST_RELEASE"])
 version = Path(str(release) + ".version")
-version.write_text(pydantic_core.__version__, encoding="utf-8")
+# Publish readiness only after closing the version file.
+pending_version = Path(str(version) + ".pending")
+pending_version.write_text(pydantic_core.__version__, encoding="utf-8")
+pending_version.replace(version)
 while not release.is_file():
     time.sleep(0.05)
 '@, [Text.UTF8Encoding]::new($false))
@@ -109,6 +112,7 @@ foreach ($pathStyle in @('native', 'forward-slash')) {
     $startInfo.WorkingDirectory = [IO.Path]::GetDirectoryName([IO.Path]::GetFullPath($XLang3))
     $startInfo.UseShellExecute = $false
     $startInfo.CreateNoWindow = $true
+    $startInfo.WindowStyle = [Diagnostics.ProcessWindowStyle]::Hidden
     $startInfo.RedirectStandardError = $true
     $startInfo.RedirectStandardInput = $true
     $startInfo.EnvironmentVariables['PYTHONPATH'] = "$pythonSite;$searchModules"
@@ -156,6 +160,7 @@ foreach ($pathStyle in @('native', 'forward-slash')) {
                 $process.WaitForExit()
             }
         }
+        [IO.File]::Delete("$versionPath.pending")
         [IO.File]::Delete($versionPath)
         [IO.File]::Delete($releasePath)
         [IO.File]::WriteAllText($stdoutPath, [string]$output)
