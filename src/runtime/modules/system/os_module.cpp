@@ -238,6 +238,9 @@ struct OsModuleState {
 
 Value make_terminal_size(const Value& klass, int64_t columns, int64_t lines);
 Value make_stat_result(const Value& klass, const VfsStat& stat);
+#if !defined(_WIN32)
+Value make_posix_stat_result(const Value& klass, const struct stat& info);
+#endif
 
 void scandir_state_cleanup(void* data) {
   auto* state = static_cast<ScandirState*>(data);
@@ -655,6 +658,56 @@ bool os_getpid(Runtime&, const Value*, uint32_t argc, Value& out, std::string& e
 #endif
   return true;
 }
+
+#if !defined(_WIN32)
+bool os_getuid(Runtime& runtime, const Value*, uint32_t argc, Value& out, std::string& error, void*) {
+  if (!no_args(argc, "os.getuid", error)) {
+    runtime.raise_class_error("TypeError", error);
+    return false;
+  }
+  value_set_int64(out, static_cast<int64_t>(getuid()));
+  return true;
+}
+
+bool os_geteuid(Runtime& runtime, const Value*, uint32_t argc, Value& out, std::string& error, void*) {
+  if (!no_args(argc, "os.geteuid", error)) {
+    runtime.raise_class_error("TypeError", error);
+    return false;
+  }
+  value_set_int64(out, static_cast<int64_t>(geteuid()));
+  return true;
+}
+
+bool os_getgid(Runtime& runtime, const Value*, uint32_t argc, Value& out, std::string& error, void*) {
+  if (!no_args(argc, "os.getgid", error)) {
+    runtime.raise_class_error("TypeError", error);
+    return false;
+  }
+  value_set_int64(out, static_cast<int64_t>(getgid()));
+  return true;
+}
+
+bool os_getegid(Runtime& runtime, const Value*, uint32_t argc, Value& out, std::string& error, void*) {
+  if (!no_args(argc, "os.getegid", error)) {
+    runtime.raise_class_error("TypeError", error);
+    return false;
+  }
+  value_set_int64(out, static_cast<int64_t>(getegid()));
+  return true;
+}
+
+template <auto Function>
+bool os_process_identity_kw(Runtime& runtime, const Value* args, uint32_t argc,
+                            const NativeKeywordArg*, uint32_t kwargc,
+                            Value& out, std::string& error, void* userdata) {
+  if (kwargc != 0) {
+    error = "POSIX process identity functions take no keyword arguments";
+    runtime.raise_class_error("TypeError", error);
+    return false;
+  }
+  return Function(runtime, args, argc, out, error, userdata);
+}
+#endif
 
 bool os_getppid(Runtime&, const Value*, uint32_t argc, Value& out, std::string& error, void*) {
   if (!no_args(argc, "os.getppid", error)) {
@@ -1630,12 +1683,8 @@ bool os_fstat(Runtime& runtime, const Value* args, uint32_t argc, Value& out, st
     runtime.raise_class_error("OSError", error);
     return false;
   }
-  stat.kind = S_ISDIR(native_stat.st_mode) ? VfsNodeKind::Directory : VfsNodeKind::File;
-  stat.size = static_cast<uint64_t>(native_stat.st_size);
-  stat.inode = static_cast<uint64_t>(native_stat.st_ino);
-  stat.atime_ns = static_cast<int64_t>(native_stat.st_atime) * 1000000000LL;
-  stat.mtime_ns = static_cast<int64_t>(native_stat.st_mtime) * 1000000000LL;
-  stat.ctime_ns = static_cast<int64_t>(native_stat.st_ctime) * 1000000000LL;
+  out = make_posix_stat_result(state->stat_result_class, native_stat);
+  return true;
 #endif
   out = make_stat_result(state->stat_result_class, stat);
   return true;
@@ -2327,6 +2376,58 @@ Value make_stat_result(const Value& klass, const VfsStat& stat) {
   return instance;
 }
 
+#if !defined(_WIN32)
+Value posix_stat_integer(uint64_t value) {
+  return value <= static_cast<uint64_t>((std::numeric_limits<int64_t>::max)())
+      ? Value::int64(static_cast<int64_t>(value)) : value_bigint_from_u64(value);
+}
+
+Value make_posix_stat_result(const Value& klass, const struct stat& info) {
+  VfsStat metadata;
+  metadata.size = static_cast<uint64_t>(info.st_size);
+#if defined(__APPLE__)
+  metadata.atime_ns = static_cast<int64_t>(info.st_atimespec.tv_sec) * 1000000000LL + info.st_atimespec.tv_nsec;
+  metadata.mtime_ns = static_cast<int64_t>(info.st_mtimespec.tv_sec) * 1000000000LL + info.st_mtimespec.tv_nsec;
+  metadata.ctime_ns = static_cast<int64_t>(info.st_ctimespec.tv_sec) * 1000000000LL + info.st_ctimespec.tv_nsec;
+#else
+  metadata.atime_ns = static_cast<int64_t>(info.st_atim.tv_sec) * 1000000000LL + info.st_atim.tv_nsec;
+  metadata.mtime_ns = static_cast<int64_t>(info.st_mtim.tv_sec) * 1000000000LL + info.st_mtim.tv_nsec;
+  metadata.ctime_ns = static_cast<int64_t>(info.st_ctim.tv_sec) * 1000000000LL + info.st_ctim.tv_nsec;
+#endif
+  Value result = make_stat_result(klass, metadata);
+  std::string ignored;
+  object_set_attr(result, "__xlang3_tuple_value__", Value::tuple({
+      Value::int64(static_cast<int64_t>(info.st_mode)),
+      posix_stat_integer(info.st_ino), posix_stat_integer(info.st_dev),
+      posix_stat_integer(info.st_nlink), posix_stat_integer(info.st_uid),
+      posix_stat_integer(info.st_gid), Value::int64(static_cast<int64_t>(info.st_size)),
+      Value::int64(metadata.atime_ns / 1000000000LL),
+      Value::int64(metadata.mtime_ns / 1000000000LL),
+      Value::int64(metadata.ctime_ns / 1000000000LL),
+  }), ignored);
+  return result;
+}
+
+bool posix_native_path(Runtime& runtime, const std::string& path, std::string& native) {
+  ResolvedPath resolved;
+  std::string ignored;
+  return runtime.vfs().resolve(path, resolved, ignored) && resolved.fs != nullptr &&
+      resolved.fs->native_path(resolved.path, native);
+}
+
+bool posix_path_stat(Runtime& runtime, const PathArg& path, bool follow,
+                     const Value& klass, bool& handled, Value& out, std::string& error) {
+  std::string native;
+  handled = posix_native_path(runtime, path.text, native);
+  if (!handled) return true; // Application/embedded filesystems retain their own metadata.
+  struct stat info{};
+  const int status = follow ? ::stat(native.c_str(), &info) : ::lstat(native.c_str(), &info);
+  if (status != 0) return raise_os_path_error_with_errno(runtime, errno, path, error);
+  out = make_posix_stat_result(klass, info);
+  return true;
+}
+#endif
+
 Value terminal_size_match_args() {
   return Value::tuple({
       Value::string("columns"),
@@ -2719,6 +2820,13 @@ bool dir_entry_stat(Runtime& runtime, const Value* args, uint32_t argc, Value& o
     error = "DirEntry.stat() missing os module state";
     return false;
   }
+#if !defined(_WIN32)
+  bool handled = false;
+  if (!posix_path_stat(runtime, PathArg{dir_entry_path(args[0]), false},
+                       argc == 1 || value_truthy(args[1]), state->stat_result_class,
+                       handled, out, error)) return false;
+  if (handled) return true;
+#endif
   VfsStat stat;
   if (!dir_entry_resolve_stat(runtime, args[0], argc == 1 || value_truthy(args[1]),
                               stat, error) || stat.kind == VfsNodeKind::Missing) {
@@ -2755,6 +2863,16 @@ bool dir_entry_inode(Runtime& runtime, const Value* args, uint32_t argc, Value& 
     error = "DirEntry.inode() expected no arguments";
     return false;
   }
+#if !defined(_WIN32)
+  std::string native;
+  if (posix_native_path(runtime, dir_entry_path(args[0]), native)) {
+    struct stat info{};
+    if (::lstat(native.c_str(), &info) != 0)
+      return raise_os_path_error_with_errno(runtime, errno, PathArg{dir_entry_path(args[0]), false}, error);
+    out = posix_stat_integer(info.st_ino);
+    return true;
+  }
+#endif
   VfsStat stat;
   if (!runtime.vfs().stat(dir_entry_path(args[0]), stat, error) ||
       stat.kind == VfsNodeKind::Missing) {
@@ -3045,6 +3163,16 @@ bool os_mkdir_impl(
       mode = kwargs[i].value->as.i64;
     }
   }
+#if !defined(_WIN32)
+  std::string native;
+  if (posix_native_path(runtime, path.text, native)) {
+    // Apply mode atomically at creation, respecting the kernel's umask.
+    if (::mkdir(native.c_str(), static_cast<mode_t>(mode)) != 0)
+      return raise_os_path_error_with_errno(runtime, errno, path, error);
+    value_set_none(out);
+    return true;
+  }
+#endif
   std::filesystem::path target_path(path.text);
   // A trailing separator names the directory itself.  Strip that empty path
   // component before checking the parent, as the platform mkdir primitive does.
@@ -3276,6 +3404,12 @@ bool os_stat_impl(Runtime& runtime, const Value* args, uint32_t argc,
   if (!get_path_arg(runtime, args[0], "os.stat path", path, error)) {
     return false;
   }
+#if !defined(_WIN32)
+  bool handled = false;
+  if (!posix_path_stat(runtime, path, follow_symlinks, state->stat_result_class,
+                       handled, out, error)) return false;
+  if (handled) return true;
+#endif
   VfsStat stat;
 #if defined(_WIN32)
   if ((path.text.rfind("\\\\.\\", 0) == 0 || path.text.rfind("//./", 0) == 0) &&
@@ -3657,6 +3791,12 @@ bool os_lstat(Runtime& runtime, const Value* args, uint32_t argc, Value& out, st
   if (!get_path_arg(runtime, args[0], "os.lstat path", path, error)) {
     return false;
   }
+#if !defined(_WIN32)
+  bool handled = false;
+  if (!posix_path_stat(runtime, path, false, state->stat_result_class,
+                       handled, out, error)) return false;
+  if (handled) return true;
+#endif
   VfsStat stat;
   if (!runtime.vfs().stat(path.text, stat, error)) {
     return raise_path_not_found(runtime, error, &args[0]);
@@ -5040,6 +5180,10 @@ void register_os_module(Runtime& runtime) {
       .function("waitpid", os_waitpid)
       .function("waitstatus_to_exitcode", os_waitstatus_to_exitcode)
 #else
+      .function("getuid", os_getuid, nullptr, false, os_process_identity_kw<os_getuid>)
+      .function("geteuid", os_geteuid, nullptr, false, os_process_identity_kw<os_geteuid>)
+      .function("getgid", os_getgid, nullptr, false, os_process_identity_kw<os_getgid>)
+      .function("getegid", os_getegid, nullptr, false, os_process_identity_kw<os_getegid>)
       .function("killpg", os_killpg)
 #endif
       .function("cpu_count", os_cpu_count)

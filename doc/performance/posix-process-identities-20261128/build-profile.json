@@ -1,0 +1,17 @@
+{
+  "vmCompiler": "GCC13.3.0 Release -O3 -DNDEBUG -fPIC -fno-tree-pta",
+  "otherCompiler": "Clang19.1.1 Release -O3 -DNDEBUG -fPIC",
+  "linker": "LLD19",
+  "changedCompilationUnits": [
+    "os_module.cpp"
+  ],
+  "retainedVmObject": "/home/shawn/mira-posix-signals-20261128/build-gcc/CMakeFiles/xlang3_runtime.dir/src/executor/xlang_vm/xlang_vm_loop.cpp.o",
+  "retainedVmObjectSha256": "d556e37ae53848a85dd902c41407b4710b9a83ac52e7d604cb8f8fa7a6e12931",
+  "changedSourceFiles": [
+    "src/runtime/modules/system/os_module.cpp",
+    "tests/fixtures/core/posix_process_identities.py",
+    "tests/fixtures/expected/posix_process_identities.out",
+    "tests/run_fixtures.py"
+  ],
+  "inheritedCppHeadersVerified": 920
+}

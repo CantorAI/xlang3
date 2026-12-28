@@ -1,0 +1,68 @@
+{
+  "outcome": "passed",
+  "phase": "finished",
+  "pid": 604,
+  "pidStartTicks": "67576",
+  "started": 1795885818.243476,
+  "baseSourceCommit": "f0acba4899a4effaaf54726cb8c8e77fa5c4d4fe",
+  "acceptedBaseRuntimeSha256": "cfc86af2f4c5a8f2f51aa37fc3dacd1692c2b780d9c9e17cddffaceec5b5f081",
+  "compiler": "Clang19 non-VM + retained GCC13 VM; LLD19",
+  "compilerWorkaroundFlags": [
+    "GCC VM only: -fno-tree-pta; Clang non-VM: unchanged Release -O3"
+  ],
+  "buildProfileSha256": "b1fb3d4c87aa2ff41d192bbf6fd159c3fdf07252a4a50eba08474f4577c9c8e3",
+  "sdkHeadersUnchanged": true,
+  "sdkHeaderCount": 16,
+  "runtimeFiles": {
+    "xlang3": "97ec927d7c40f4f8e01d770a1b16b3babc6b15a140accead48f56be0f2be429c",
+    "libxlang3_runtime.so": "356ed78f77d8d131cc508d9e19ae731b9dc3f8a30add4e02d6bdb3c38019db86"
+  },
+  "applicationRuntime": "native xlang3",
+  "driverPid": 1224,
+  "separateNativeRuntimeLibrariesVerified": true,
+  "focusedNativePasses": [
+    "posix_process_identities",
+    "posix_signal_delivery",
+    "signal_main_thread",
+    "signal_wakeup_fd",
+    "posix_process_signals",
+    "gc_generic_cycles"
+  ],
+  "focusedBaselineFailures": [
+    "os_kill_intenum",
+    "asyncio_runtime_edges"
+  ],
+  "embeddedSignalOwnershipPassed": true,
+  "retainedNativeHostContractsPassed": true,
+  "publicApiSymbolsUnchanged": true,
+  "publicApiSymbols": 90,
+  "relativeNativeCorrectnessPassed": true,
+  "differentialNativeCases": 457,
+  "candidateGoldenPasses": 441,
+  "existingBaselineFailureCases": [
+    "subprocess_inherits_chdir",
+    "abc_runtime",
+    "ctypes_pointer_return",
+    "ctypes_cast_errcheck_array",
+    "ast_match_patterns",
+    "match_protocol_semantics",
+    "oserror_subclass_errno",
+    "os_process_windows",
+    "zipimport_module",
+    "socket_bytes_hostname",
+    "regex_lookbehind_capture",
+    "socket_select_modules",
+    "file_io_compat",
+    "filesystem_io_edges",
+    "threading_runtime_edges",
+    "asyncio_runtime_edges"
+  ],
+  "newNativeRegressions": 0,
+  "completeGoldenSuitePassed": false,
+  "nativeFixtureSuitePassed": false,
+  "equalChildCpuAffinity": 4,
+  "performanceGateExitCode": 0,
+  "correctnessPassed": true,
+  "sourceInputsUnchanged": true,
+  "finished": 1795885896.5183825
+}
