@@ -15,6 +15,7 @@ Licensed under the Apache License, Version 2.0
 
 #define NOMINMAX
 #include <windows.h>
+#include "server_owner_acl_win32.h"
 
 #include <cstring>
 #include <string>
@@ -67,32 +68,6 @@ struct ClientRegion {
 
 ServerState g_server_state;
 SharedMemoryServerThreads g_server_threads;
-
-struct WinSecurityAttributes {
-  SECURITY_ATTRIBUTES sa{};
-  SECURITY_DESCRIPTOR sd{};
-  bool valid = false;
-
-  explicit WinSecurityAttributes(bool enabled) {
-    if (!enabled) {
-      return;
-    }
-    if (!InitializeSecurityDescriptor(&sd, SECURITY_DESCRIPTOR_REVISION)) {
-      return;
-    }
-    if (!SetSecurityDescriptorDacl(&sd, TRUE, nullptr, FALSE)) {
-      return;
-    }
-    sa.nLength = sizeof(sa);
-    sa.lpSecurityDescriptor = &sd;
-    sa.bInheritHandle = FALSE;
-    valid = true;
-  }
-
-  SECURITY_ATTRIBUTES* get() {
-    return valid ? &sa : nullptr;
-  }
-};
 
 std::string server_namespace() {
   DWORD session_id = 0;
@@ -218,7 +193,11 @@ void close_client_region(ClientRegion& client) {
 
 bool init_server_region(const std::string& port, ServerState& state, std::string& error) {
   state.names = make_names(port, server_namespace());
-  WinSecurityAttributes security(is_global_namespace(state.names));
+  ServerOwnerAcl security(is_global_namespace(state.names));
+  if (!security.ready()) {
+    error = "cannot secure lrpc service objects for the current owner";
+    return false;
+  }
   state.mapping = CreateFileMappingA(
       INVALID_HANDLE_VALUE,
       security.get(),
@@ -226,14 +205,14 @@ bool init_server_region(const std::string& port, ServerState& state, std::string
       0,
       static_cast<DWORD>(sizeof(SharedRegion)),
       state.names.mapping.c_str());
-  if (state.mapping == nullptr) {
+  if (!security.accepts(state.mapping)) {
     error = "failed to create lrpc shared-memory region";
     return false;
   }
   state.region = static_cast<SharedRegion*>(MapViewOfFile(state.mapping, FILE_MAP_ALL_ACCESS, 0, 0, sizeof(SharedRegion)));
   state.mutex = CreateMutexA(security.get(), FALSE, state.names.mutex.c_str());
   state.server_event = CreateEventA(security.get(), FALSE, FALSE, state.names.server_event.c_str());
-  if (state.region == nullptr || state.mutex == nullptr || state.server_event == nullptr) {
+  if (state.region == nullptr || !security.accepts(state.mutex) || !security.accepts(state.server_event)) {
     error = "failed to create lrpc shared-memory sync objects";
     return false;
   }
@@ -266,7 +245,8 @@ bool init_server_region(const std::string& port, ServerState& state, std::string
   ReleaseMutex(state.mutex);
   for (uint32_t i = 0; i < kSharedSlotCount; ++i) {
     HANDLE event = create_slot_event(state.names, i, security.get());
-    if (event == nullptr) {
+    if (!security.accepts(event)) {
+      if (event) CloseHandle(event);
       error = "failed to create lrpc shared-memory slot event";
       return false;
     }
