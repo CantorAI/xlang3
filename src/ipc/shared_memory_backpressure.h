@@ -18,7 +18,7 @@ struct SharedCapacityWaiter {
 template<class Region, class Wait, class Alive>
 bool wait_for_message_capacity(Region& region, uint32_t count, uint32_t peer,
     Wait wait_space, Alive alive, std::string& error, uint32_t owner = 0,
-    const std::function<bool()>& cancelled = {}) {
+    const std::function<bool()>& cancelled = {}, bool wait_if_full = true) {
   const auto deadline = std::chrono::steady_clock::now() + std::chrono::seconds(30);
   SharedCapacityWaiter* reservation = nullptr;
   struct Release {
@@ -42,6 +42,10 @@ bool wait_for_message_capacity(Region& region, uint32_t count, uint32_t peer,
       return false;
     }
     if (available >= count && (!first || first == reservation)) return true;
+    if (!wait_if_full) {
+      error = "insufficient immediate lrpc shared-memory capacity";
+      return false;
+    }
     if (std::chrono::steady_clock::now() >= deadline) {
       error = "timed out waiting for lrpc shared-memory capacity";
       return false;
@@ -61,7 +65,7 @@ template<class Region, class Free, class Allocate, class Wait, class Alive>
 bool publish_spilled_message(Region& region, SharedMemoryBlockStream& stream,
     uint32_t& head, bool retain_head, uint32_t peer, Free free_chain,
     Allocate allocate, Wait wait_space, Alive alive, std::string& error,
-    const std::function<bool()>& cancelled = {}) {
+    const std::function<bool()>& cancelled = {}, bool wait_if_full = true) {
   if (!stream.has_spill()) return true;
   auto staged = stream.stage_spill();
   const uint32_t needed = static_cast<uint32_t>((staged->Size() + kSharedSlotSize - 1) / kSharedSlotSize);
@@ -75,7 +79,7 @@ bool publish_spilled_message(Region& region, SharedMemoryBlockStream& stream,
     head = kNoSharedSlot;
   }
   if (!wait_for_message_capacity(region, needed - (retain_head ? 1 : 0), peer,
-          wait_space, alive, error, owner, cancelled)) return false;
+          wait_space, alive, error, owner, cancelled, wait_if_full)) return false;
   std::vector<SharedSlotRef> slots;
   slots.reserve(needed);
   if (retain_head) slots.push_back({head, &region.slots[head]});

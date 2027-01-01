@@ -3,6 +3,7 @@ Copyright (C) 2026 CantorAI Inc. and The XLang Foundation
 Licensed under the Apache License, Version 2.0
 */
 #include "shared_memory_transport_internal.h"
+#include "xlang3/lrpc_deadline.h"
 
 #include "serialize/block_stream.h"
 #include "serialize/xlang_stream.h"
@@ -15,6 +16,24 @@ Licensed under the Apache License, Version 2.0
 #include <chrono>
 #include <thread>
 #include <algorithm>
+
+namespace {
+using LrpcClock = std::chrono::steady_clock;
+thread_local LrpcClock::time_point deadlines[16];
+thread_local unsigned depth = 0;
+}
+
+X3Status x3_lrpc_push_deadline(uint32_t timeout_ms) {
+  if (!timeout_ms || depth == 16) return X3_STATUS_ERROR;
+  const auto next = LrpcClock::now() + std::chrono::milliseconds(timeout_ms);
+  deadlines[depth] = depth ? std::min(deadlines[depth - 1], next) : next;
+  ++depth;
+  return X3_STATUS_OK;
+}
+
+void x3_lrpc_pop_deadline() {
+  if (depth) --depth;
+}
 
 namespace xlang3::ipc {
 
@@ -38,7 +57,7 @@ uint64_t next_listener_session() {
   }
 }
 
-uint32_t lrpc_request_timeout_ms() {
+static uint32_t configured_timeout_ms() {
   constexpr uint32_t default_timeout_ms = 30000;
   const char* configured = std::getenv("XLANG3_LRPC_TIMEOUT_MS");
   if (configured == nullptr || configured[0] == '\0') return default_timeout_ms;
@@ -50,6 +69,19 @@ uint32_t lrpc_request_timeout_ms() {
   // calls do not need an arbitrary device-dependent deadline.
   if (parsed == 0) return 0;
   return static_cast<uint32_t>(std::clamp<unsigned long>(parsed, 100, 300000));
+}
+
+bool lrpc_has_deadline() { return depth != 0; }
+bool lrpc_deadline_expired() { return depth && LrpcClock::now() >= deadlines[depth - 1]; }
+
+uint32_t lrpc_request_timeout_ms() {
+  const auto configured = configured_timeout_ms();
+  if (!depth) return configured;
+  const auto left = std::chrono::ceil<std::chrono::milliseconds>(
+      deadlines[depth - 1] - LrpcClock::now()).count();
+  // Zero means unlimited to the transport. Keep a bounded cleanup attempt.
+  const auto remaining = static_cast<uint32_t>(std::clamp<int64_t>(left, 1, UINT32_MAX - 1));
+  return configured ? std::min(configured, remaining) : remaining;
 }
 
 bool lrpc_probe(const std::string& endpoint, uint32_t timeout_ms,
@@ -91,6 +123,10 @@ bool lrpc_shared_memory_request(
     LrpcRequestWriter write_request,
     LrpcResponseReader read_response,
     std::string& error) {
+  if (lrpc_deadline_expired()) {
+    error = "lrpc request deadline elapsed before dispatch";
+    return false;
+  }
   // Embedding calls may still own the VM lock here. A remote peer can call back
   // before replying, so retain the lock only while accessing runtime values.
   XlangRuntimeExecutionSuspension suspension;

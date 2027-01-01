@@ -522,7 +522,7 @@ bool lrpc_shared_memory_request_platform(
             Sleep(1);
             WaitForSingleObject(client.mutex, INFINITE);
             cleanup_abandoned_client_slots(*client.region);
-          }, process_is_alive, error)) {
+          }, process_is_alive, error, 0, {}, !lrpc_has_deadline())) {
     ReleaseMutex(client.mutex);
     close_client_region(client);
     return false;
@@ -563,10 +563,17 @@ bool lrpc_shared_memory_request_platform(
             Sleep(1);
             WaitForSingleObject(client.mutex, INFINITE);
             cleanup_abandoned_client_slots(*client.region);
-          }, process_is_alive, error)) {
+          }, process_is_alive, error, {}, !lrpc_has_deadline())) {
     free_slot_chain(*client.region, slot_index);
     ReleaseMutex(client.mutex);
     close_client_region(client);
+    return false;
+  }
+  if (lrpc_deadline_expired()) {
+    free_slot_chain(*client.region, slot_index);
+    ReleaseMutex(client.mutex);
+    close_client_region(client);
+    error = "lrpc request deadline elapsed before publication";
     return false;
   }
   client.slot_event = open_slot_event(client.names, slot_index);

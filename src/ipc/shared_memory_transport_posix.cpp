@@ -504,6 +504,22 @@ void lrpc_wait_forever_platform() {
   }
 }
 
+static bool lock_client_region(SharedRegion& region, std::string& error) {
+  if (!lrpc_has_deadline()) {
+    lock_region_mutex(&region.mutex);
+    return true;
+  }
+  for (;;) {
+    const int status = lock_shared_mutex(&region.mutex, true);
+    if (!status) return true;
+    if (status != EBUSY || lrpc_deadline_expired()) {
+      error = "cannot lock lrpc region before request deadline";
+      return false;
+    }
+    std::this_thread::sleep_for(std::chrono::milliseconds(1));
+  }
+}
+
 bool lrpc_shared_memory_request_platform(
     const std::string& port,
     LrpcRequestWriter write_request,
@@ -515,7 +531,10 @@ bool lrpc_shared_memory_request_platform(
     return false;
   }
   SharedRegion* region = mapping.region;
-  lock_region_mutex(&region->mutex);
+  if (!lock_client_region(*region, error)) {
+    close_posix_mapping(mapping);
+    return false;
+  }
   cleanup_abandoned_client_slots(*region);
   if (!wait_for_message_capacity(*region, 1, region->server_pid,
           [region] {
@@ -523,7 +542,7 @@ bool lrpc_shared_memory_request_platform(
             std::this_thread::sleep_for(std::chrono::milliseconds(1));
             lock_region_mutex(&region->mutex);
             cleanup_abandoned_client_slots(*region);
-          }, process_is_alive, error)) {
+          }, process_is_alive, error, 0, {}, !lrpc_has_deadline())) {
     pthread_mutex_unlock(&region->mutex);
     close_posix_mapping(mapping);
     return false;
@@ -564,10 +583,17 @@ bool lrpc_shared_memory_request_platform(
             std::this_thread::sleep_for(std::chrono::milliseconds(1));
             lock_region_mutex(&region->mutex);
             cleanup_abandoned_client_slots(*region);
-          }, process_is_alive, error)) {
+          }, process_is_alive, error, {}, !lrpc_has_deadline())) {
     free_slot_chain(*region, slot_index);
     pthread_mutex_unlock(&region->mutex);
     close_posix_mapping(mapping);
+    return false;
+  }
+  if (lrpc_deadline_expired()) {
+    free_slot_chain(*region, slot_index);
+    pthread_mutex_unlock(&region->mutex);
+    close_posix_mapping(mapping);
+    error = "lrpc request deadline elapsed before publication";
     return false;
   }
   SharedSlot& slot = region->slots[slot_index];
@@ -590,6 +616,17 @@ bool lrpc_shared_memory_request_platform(
     const auto remaining = std::chrono::duration_cast<std::chrono::milliseconds>(deadline - std::chrono::steady_clock::now()).count();
     const int wait_ms = wait_forever ? 1000 : static_cast<int>(std::clamp<int64_t>(remaining, 1, 1000));
     const bool timed_out = !wait_forever && remaining <= 0;
+    // pthread_cond_timedwait can block past its timeout reacquiring a mutex
+    // held by a stopped peer. Only scoped calls need bounded reacquisition.
+    if (!timed_out && lrpc_has_deadline()) {
+      pthread_mutex_unlock(&region->mutex);
+      std::this_thread::sleep_for(std::chrono::milliseconds(1));
+      if (!lock_client_region(*region, error)) {
+        close_posix_mapping(mapping);
+        return false;
+      }
+      continue;
+    }
     if (timed_out || !wait_with_timeout(region->slot_conds[slot_index], region->mutex, wait_ms, error)) {
       if (process_is_alive(server_pid)) {
         if (wait_forever || std::chrono::steady_clock::now() < deadline) {

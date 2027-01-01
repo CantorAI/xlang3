@@ -19,6 +19,13 @@ int main() {
     std::string error;
     auto alive = [](uint32_t pid) { return pid != 99; };
     Region region;
+    region.slots[0].state = SlotProcessing;
+    require(!wait_for_message_capacity(region, 4, 10, [] {
+      throw std::runtime_error("bounded caller entered the backpressure wait");
+    }, alive, error, 30, {}, false), "full queue admitted a bounded caller");
+    require(!region.capacity_waiters[0].process, "bounded caller left a reservation");
+    region.slots[0].state = SlotFree;
+    error.clear();
     region.capacity_waiters[0] = {1, 20};
     int waits = 0;
     require(wait_for_message_capacity(region, 1, 10, [&] {

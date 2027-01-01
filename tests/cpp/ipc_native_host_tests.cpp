@@ -1,4 +1,7 @@
 #include "xlang3/xlang3.h"
+#include "xlang3/lrpc_deadline.h"
+#include <chrono>
+#include <thread>
 #include "xlang3/value.h"
 #include <cstdint>
 #include <iostream>
@@ -57,6 +60,33 @@ int main() {
       throw std::runtime_error("native LRPC string round trip failed");
     if (remote["add"](20, 22).ToInt64() != 42)
       throw std::runtime_error("native LRPC integer round trip failed");
+
+    if (x3_lrpc_push_deadline(0) != X3_STATUS_ERROR)
+      throw std::runtime_error("invalid deadline accepted");
+    {
+      X::LrpcDeadline outer(2000);
+      {
+        X::LrpcDeadline short_wait(2);
+        X::LrpcDeadline cannot_extend(5000);
+        std::this_thread::sleep_for(std::chrono::milliseconds(10));
+        bool rejected = false;
+        try { rejected = remote["add"](1, 2).ToInt64() != 3; }
+        catch (const std::exception&) { rejected = true; }
+        if (!rejected) throw std::runtime_error("nested deadline extended its caller");
+        bool independent = false;
+        std::thread reader([&] {
+          try {
+            X::Runtime other;
+            auto peer = other.ImportRemote("native_ipc", endpoint.c_str());
+            independent = peer["add"](4, 5).ToInt64() == 9;
+          } catch (...) {}
+        });
+        reader.join();
+        if (!independent) throw std::runtime_error("deadline leaked across threads");
+      }
+      if (remote["add"](5, 6).ToInt64() != 11)
+        throw std::runtime_error("parent deadline was not restored");
+    }
 
     // Both the embedding and wire ingress paths must release transient data.
     const auto before = xlang3::interned_string_count();
